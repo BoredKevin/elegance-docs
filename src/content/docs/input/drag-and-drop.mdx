@@ -27,6 +27,13 @@ The example below drags typed task cards between columns, renders a custom float
 ```rust
 use eleganceui::prelude::*;
 
+#[derive(Clone, PartialEq)]
+struct Task {
+    id: u64,
+    column: u8,
+    title: String,
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 struct DraggedTask {
     id: u64,
@@ -74,25 +81,34 @@ fn TaskCard(id: u64, column: u8, title: String) -> impl IntoView {
 fn KanbanColumn(
     column_id: u8,
     heading: String,
-    on_move_task: impl FnMut(u64, u8) + 'static,
+    tasks: State<Vec<Task>>,
 ) -> impl IntoView {
     let targeted = State::new(false);
-    let mut move_task = on_move_task;
+    let in_column = tasks.map(move |all| {
+        all.iter().filter(|t| t.column == column_id).cloned().collect::<Vec<_>>()
+    });
 
     elg! {
         VStack(alignment: .leading, spacing: 10) {
             Text(heading).font(.headline)
+            ForEach(in_column, id: |t| t.id) { task in
+                TaskCard(id: task.id, column: task.column, title: task.title.clone())
+            }
             Spacer()
         }
         .padding(14)
         .frame(width: 240, height: 320)
         .background_in(
-            move || if targeted.get() { ThemeColor::SurfaceHover } else { ThemeColor::Surface },
+            move || if targeted.get() { ThemeColor::SurfaceRaised } else { ThemeColor::Surface },
             RoundedRectangle(12),
         )
         .drop_destination_with(
-            move |task: DraggedTask, _pos| {
-                move_task(task.id, column_id);
+            move |dropped: DraggedTask, _pos| {
+                tasks.update(|all| {
+                    if let Some(task) = all.iter_mut().find(|t| t.id == dropped.id) {
+                        task.column = column_id;
+                    }
+                });
                 true
             },
             move |opts| {
@@ -157,10 +173,9 @@ To receive files or text dragged from outside your application (macOS Finder, Wi
 use eleganceui::prelude::*;
 
 #[component]
-fn ImportDropZone(on_imported: impl FnMut(String, Vec<u8>) + 'static) -> impl IntoView {
+fn ImportDropZone(imported: State<Vec<(String, Vec<u8>)>>) -> impl IntoView {
     let targeted = State::new(false);
     let status = State::new("Drop images or text snippets here".to_string());
-    let mut handle_import = on_imported;
 
     elg! {
         VStack(spacing: 8) {
@@ -170,9 +185,9 @@ fn ImportDropZone(on_imported: impl FnMut(String, Vec<u8>) + 'static) -> impl In
                 .foreground_style(.secondary)
         }
         .padding(32)
-        .frame_flexible(|f| f.max_width(f32::INFINITY))
+        .frame(max_width: .infinity)
         .background_in(
-            move || if targeted.get() { ThemeColor::SurfaceHover } else { ThemeColor::Surface },
+            move || if targeted.get() { ThemeColor::SurfaceRaised } else { ThemeColor::Surface },
             RoundedRectangle(14),
         )
         .on_drop_with(move |opts| {
@@ -186,7 +201,7 @@ fn ImportDropZone(on_imported: impl FnMut(String, Vec<u8>) + 'static) -> impl In
                                     .map(|n| n.to_string_lossy().into_owned())
                                     .unwrap_or_else(|| "file".into());
                                 status.set(format!("Imported {name} ({} bytes)", bytes.len()));
-                                handle_import(name, bytes);
+                                imported.update(|all| all.push((name, bytes)));
                             }
                             Err(err) => {
                                 status.set(format!("Could not read file: {err}"));

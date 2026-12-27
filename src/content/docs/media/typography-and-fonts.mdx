@@ -133,7 +133,7 @@ elg! {
         TextRun::new("succeeded").style(
             RunStyle::new()
                 .weight(Weight::new(600))
-                .foreground_style(ThemeColor::Success)
+                .color(Color::hex(0x10B981))
         ),
         TextRun::new(" in "),
         TextRun::new("1.42s").style(
@@ -146,7 +146,7 @@ elg! {
         TextRun::new("Inspect output")
             .style(
                 RunStyle::new()
-                    .foreground_style(ThemeColor::Accent)
+                    .color(Color::hex(0x3EA6FF))
                     .underline(true)
             )
             .on_tap(open_docs),

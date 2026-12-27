@@ -176,25 +176,31 @@ Update the tooltip or menu dynamically at runtime with `tray.set_tooltip(...)` a
 
 ## Background Work & Platform Detection
 
-All reactive `State`, `Binding`, and view mutations belong on the UI thread. When performing blocking file I/O, compression, or heavy computation on a background worker thread, marshal results back safely with `post_to_ui_thread`:
+All reactive `State`, `Binding`, and view mutations belong on the UI thread. They are not `Send`, so a worker thread cannot hold them. For blocking file I/O, compression, or heavy computation, give `ctx.spawn` the work and a second closure that takes its result on the UI thread:
 
 ```rust
 use eleganceui::prelude::*;
 
-fn run_background_index(root: std::path::PathBuf, status: State<String>) {
-    status.set("Indexing files...".into());
+#[component]
+fn IndexStatus(root: std::path::PathBuf) -> impl IntoView {
+    let status = State::new("Indexing files...".to_string());
 
-    std::thread::spawn(move || {
-        let count = count_files_recursively(&root);
+    elg! {
+        Text("{status}").task(move |ctx| {
+            let root = root.clone();
 
-        post_to_ui_thread(move || {
-            status.set(format!("Indexed {count} files"));
-        });
-    });
+            ctx.spawn(
+                // On a worker thread: only `Send` data goes in and comes back.
+                move |_token| count_files_recursively(&root),
+                // On the UI thread, unless the view is gone.
+                move |count| status.set(format!("Indexed {count} files")),
+            );
+        })
+    }
 }
 ```
 
-For work tied to a specific view's lifetime (so it cancels cleanly when the user navigates away), prefer the `.task(...)` modifier covered in [Effects, Timers & Async Tasks](../../state/effects-timers-and-tasks/).
+The task belongs to the view: when the user navigates away its token is cancelled and the result is dropped (see [Effects, Timers & Async Tasks](../../state/effects-timers-and-tasks/)). A thread that no view owns can hand plain `Send` data to the UI thread with `post_to_ui_thread`.
 
 <Callout type="tip" title="Use Os::current() instead of #[cfg(target_os = ...)]">
   Whenever you need platform-aware UI copy, icon placement, or menu layout (for example placing window controls on the left on macOS and on the right elsewhere), branch on `eleganceui::Os::current()` (`Os::Windows`, `Os::MacOs`, `Os::Linux`). Keeping OS checks at runtime avoids dead-code warnings across targets and keeps every branch type-checked on every machine.

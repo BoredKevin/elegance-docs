@@ -28,11 +28,11 @@ Every interactive form or toolbar starts with the same core building blocks: tri
 use eleganceui::prelude::*;
 
 #[component]
-fn PublishBar(is_saving: State<bool>, on_publish: impl FnMut() + 'static) -> impl IntoView {
+fn PublishBar(is_saving: State<bool>) -> impl IntoView {
     elg! {
         HStack(spacing: 10) {
             // Primary action button (default filled style)
-            Button("Publish Release", on_publish)
+            Button("Publish Release", move || { /* publish */ })
                 .disabled(is_saving)
 
             // Secondary raised bordered button
@@ -75,8 +75,8 @@ Use `Link` instead of a plain-styled `Button` whenever clicking opens a URL or m
 ```rust
 elg! {
     HStack(spacing: 16) {
-        Link::to("Workspace Settings", AppRoute::Settings)
-        Link::url("Release Notes", "https://example.com/releases")
+        Link("Workspace Settings", to: AppRoute::Settings)
+        Link("Release Notes", destination: "https://example.com/releases")
         Link("Inspect logs", move || show_logs.set(true))
             .style(PlainLinkStyle)
     }
@@ -162,13 +162,13 @@ fn UploadStatus(fraction: State<Option<f32>>) -> impl IntoView {
 
             // Indeterminate busy ring
             HStack(spacing: 8) {
-                Progress::indeterminate()
+                Progress()
                     .style(CircularProgressStyle::new().size(18.0).line_width(2.5))
                 Text("Indexing workspace...").foreground_style(.secondary)
             }
 
             // Reactive Option<f32>: None renders indeterminate, Some(f) renders determinate
-            Progress::optional(fraction)
+            { Progress::optional(fraction) }
         }
     }
 }

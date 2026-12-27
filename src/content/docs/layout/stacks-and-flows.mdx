@@ -84,7 +84,7 @@ elg! {
             .foreground_style(.on_accent)
             .padding(horizontal: 6, vertical: 2)
             .background_in(.accent, RoundedRectangle(999))
-            .offset(x: 6, y: -6)
+            .offset(6, -6)
     }
 }
 ```
@@ -185,17 +185,28 @@ When you have a dynamic list of tags, filter chips, or toolbar pills whose width
 
 ```rust
 #[component]
+fn TagChip(tag: String, selected: State<String>) -> impl IntoView {
+    let label = tag.clone();
+    let value = tag.clone();
+    let is_active = selected.map(move |current| *current == tag);
+
+    elg! {
+        Button(label, move || selected.set(value.clone()))
+            .style(PlainButtonStyle)
+            .padding(horizontal: 12, vertical: 6)
+            .background_in(
+                move || if is_active.get() { ThemeColor::Accent } else { ThemeColor::Surface },
+                Capsule(),
+            )
+    }
+}
+
+#[component]
 fn TagPicker(tags: Vec<&'static str>, selected: State<String>) -> impl IntoView {
     elg! {
         HFlow(spacing: 8, line_spacing: 8, alignment: .center, line_alignment: .leading) {
             ForEach(tags, id: |t| *t) { tag in
-                let is_active = move || selected.read().as_str() == tag;
-                Button(tag, move || selected.set(tag.to_string()))
-                    .padding(horizontal: 12, vertical: 6)
-                    .background_in(
-                        move || if is_active() { ShapeStyle::accent() } else { ShapeStyle::surface() },
-                        RoundedRectangle(999),
-                    )
+                TagChip(tag: *tag, selected: selected)
             }
         }
     }

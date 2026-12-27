@@ -142,9 +142,8 @@ You can disable the `F12` Inspector or `F7` overlay at runtime before calling `a
 
 ```rust
 let app = App::new();
-app.inspector(false)
-    .perf_overlay(false)
-    .window(WindowDesc::new("Production App").size(1024, 680), MainView);
+app.window(WindowDesc::new("Production App").size(1024, 680), MainView);
+app.inspector(false).perf_overlay(false);
 app.run()?;
 ```
 

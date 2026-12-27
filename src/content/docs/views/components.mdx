@@ -227,10 +227,14 @@ pub struct SectionHeader {
 
 impl Component for SectionHeader {
     fn body(&self) -> impl IntoView {
+        // The view outlives `&self`, so it takes copies of the props.
+        let title = self.title.clone();
+        let subtitle = self.subtitle.clone();
+
         elg! {
             VStack(alignment: .leading, spacing: 2) {
-                Text(self.title.clone()).font(.title3)
-                match self.subtitle.clone() {
+                Text(title).font(.title3)
+                match subtitle.clone() {
                     Some(sub) => Text(sub).font(.caption).foreground_style(.secondary),
                     None => EmptyView(),
                 }

@@ -97,13 +97,11 @@ fn FileRow(name: String, size_label: String) -> impl IntoView {
             Spacer()
             Text(size_label).foreground_style(.secondary)
         }
-        .padding(
-            horizontal: 14,
-            vertical: move || match density.get() {
-                Density::Comfortable => 10.0,
-                Density::Compact => 4.0,
-            },
-        )
+        .padding(horizontal: 14)
+        .padding_edges(Edges::VERTICAL, move || match density.get() {
+            Density::Comfortable => 10.0,
+            Density::Compact => 4.0,
+        })
     }
 }
 ```

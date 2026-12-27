@@ -84,7 +84,7 @@ fn GameGallery(games: Vec<Game>) -> impl IntoView {
         VGrid([GridItem::adaptive(150)], spacing: 12) {
             ForEach(games, id: |g| g.id) { game in
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(game.name).font(.headline)
+                    Text(game.name.clone()).font(.headline)
                     Text(format!("{} mods", game.mods))
                         .foreground_style(.secondary)
                 }
@@ -103,8 +103,8 @@ You can mix track kinds freely in the same grid. For instance, a two-column key-
 
 ```rust
 let columns = [
-    GridItem::fixed(140).spacing(16).alignment(.leading),
-    GridItem::flexible().alignment(.leading),
+    GridItem::fixed(140).spacing(16).alignment(Alignment::LEADING),
+    GridItem::flexible().alignment(Alignment::LEADING),
 ];
 
 elg! {
@@ -159,7 +159,7 @@ elg! {
 
         ForEach(games, id: |g| g.id) { game in
             GridRow {
-                Text(game.name)
+                Text(game.name.clone())
                 Text(format!("{}", game.mods))
                 Text(format!("{:.1} GB", game.size_gb))
             }

@@ -156,12 +156,15 @@ For programmatic navigation inside callbacks, read `Navigator` from the environm
 ```rust
 #[component]
 fn NavBar() -> impl IntoView {
+    // `Navigator` is a cheap handle: give each closure its own clone.
     let nav = Environment::<RouterKey>::new().get();
+    let (back, can_back) = (nav.clone(), nav.clone());
+    let (forward, can_forward) = (nav.clone(), nav);
 
     elg! {
         HStack(spacing: 12) {
-            Link::to("Home", AppRoute::Home)
-            Link::to("Project 42", AppRoute::Project {
+            Link("Home", to: AppRoute::Home)
+            Link("Project 42", to: AppRoute::Project {
                 id: 42,
                 q: String::new(),
                 tag: Vec::new(),
@@ -170,10 +173,10 @@ fn NavBar() -> impl IntoView {
 
             Spacer()
 
-            Button("Back", move || { nav.back(); })
-                .disabled(move || !nav.can_go_back())
-            Button("Forward", move || { nav.forward(); })
-                .disabled(move || !nav.can_go_forward())
+            Button("Back", move || { back.back(); })
+                .disabled(move || !can_back.can_go_back())
+            Button("Forward", move || { forward.forward(); })
+                .disabled(move || !can_forward.can_go_forward())
         }
         .padding(horizontal: 16, vertical: 10)
     }
@@ -210,7 +213,7 @@ If you want to show a confirmation modal before letting a blocked transition con
 
 ## History Modes: Web, Desktop, and Tests
 
-- **Web (`wasm32`):** By default, `Router` binds to the browser History API (`HistoryMode::path()`). Call `.base_path("/app")` if your app is hosted under a subpath, or `.hash_mode()` (`HistoryMode::hash()`) for static hosts that cannot rewrite unknown paths to `index.html`.
+- **Web (`wasm32`):** By default, `Router` binds to the browser History API (`HistoryMode::path()`). Path URLs need two things from the page and its host: a `base` in the page metadata and a fallback to `index.html`, both covered in [Pages with Path Routes](../../platform/web-and-wasm/#pages-with-path-routes). Call `.base_path("/app")` if your app is hosted under a subpath, or `.hash_mode()` (`HistoryMode::Hash`) for static hosts that cannot rewrite unknown paths.
 - **Desktop:** Uses `MemoryHistory` automatically. Enable `.keyboard_shortcuts(true)`, `.mouse_navigation(true)`, and `.deep_links(true)` so OS shortcuts, mouse side buttons, and custom URL schemes drive navigation.
 - **Headless tests:** Pass `.history(Rc::new(MemoryHistory::new("/initial")))` to drive and assert URL transitions deterministically in `TestWindow`.
 - **Dynamic escape hatch:** If your URLs are defined at runtime (such as a plugin or CMS), use `Router::<UntypedRoute> { route in ... }` and inspect `route.url().path()` and `route.url().query(...)`.
@@ -218,6 +221,18 @@ If you want to show a confirmation modal before letting a blocked transition con
 <Callout type="warning" title="Redirect loops and fallback order">
   Variants are matched in declaration order, except `#[fallback]` which is always tried last. Always make sure a `#[redirect(...)]` target does not bounce back to itself, and place static routes like `/projects/new` above parameterized routes like `/projects/:id`.
 </Callout>
+
+## See It Running
+
+The [`router` example](https://github.com/EleganceUI/elegance/blob/main/examples/router.rs) is a small app with every piece on this page: stacked layouts, a layout-free focus mode, query-synced filters and tabs, a redirect, a catch-all file browser, a 404 page, an editable address bar, and an unsaved-changes guard with a confirmation alert.
+
+```bash
+# On the desktop
+cargo run -p eleganceui-examples --example router
+
+# In the browser, with real URLs
+cargo xtask web router --serve
+```
 
 <ParamList
   heading="Key Router Configuration Methods"

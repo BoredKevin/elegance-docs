@@ -38,10 +38,7 @@ An icon without visible text looks obvious visually but reads as an unlabeled bu
 use eleganceui::prelude::*;
 
 #[component]
-fn ToolbarActions(
-    is_pinned: State<bool>,
-    on_delete: impl FnMut() + 'static,
-) -> impl IntoView {
+fn ToolbarActions(is_pinned: State<bool>) -> impl IntoView {
     elg! {
         HStack(spacing: 8) {
             Button(Image("push-pin"), move || is_pinned.set(!is_pinned.get()))
@@ -51,7 +48,7 @@ fn ToolbarActions(
                     if is_pinned.get() { "Pinned" } else { "Not pinned" }
                 })
 
-            Button(Image("trash"), on_delete)
+            Button(Image("trash"), move || { /* move to Trash */ })
                 .style(PlainButtonStyle)
                 .foreground_style(.danger)
                 .accessibility_label("Delete note")
@@ -151,11 +148,12 @@ fn SaveStatusBar(status: State<String>, error: State<Option<String>>) -> impl In
                 .foreground_style(.secondary)
                 .accessibility_live_region(.polite)
 
-            if let Some(message) = error.get() {
-                Text(message)
+            match error.get() {
+                Some(message) => Text(message)
                     .font(.caption)
                     .foreground_style(.danger)
-                    .accessibility_live_region(.assertive)
+                    .accessibility_live_region(.assertive),
+                None => EmptyView(),
             }
         }
     }
@@ -182,11 +180,10 @@ Command palettes, search-as-you-type lists, and autocomplete popovers have a cla
 use eleganceui::prelude::*;
 
 #[component]
-fn CommandPalette(items: Vec<(u64, String)>, on_pick: impl FnMut(u64) + 'static) -> impl IntoView {
+fn CommandPalette(items: Vec<(u64, String)>, picked: State<Option<u64>>) -> impl IntoView {
     let query = State::new(String::new());
     let selected = State::new(items.first().map(|(id, _)| *id));
     let controller = SelectionController::new();
-    let mut pick = on_pick;
 
     elg! {
         VStack(spacing: 8) {
@@ -203,7 +200,7 @@ fn CommandPalette(items: Vec<(u64, String)>, on_pick: impl FnMut(u64) + 'static)
             .accessibility_role(AccessRole::ListBox)
             .selection_with(selected, move |opts| {
                 opts.controller(controller.clone())
-                    .on_activate(move |id| pick(*id))
+                    .on_activate(move |id| picked.set(Some(*id)))
             })
         }
         .padding(12)

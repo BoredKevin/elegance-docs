@@ -39,7 +39,7 @@ let diamond = CustomShape(|rect| {
     p.line_to(Point::new(rect.x, cy));
     p.close();
     p
-});
+}, FillRule::NonZero);
 
 elg! {
     HStack(spacing: 16) {
@@ -67,7 +67,7 @@ Use `.stroke_border(...)` when you want the stroke inset inside the shape's boun
 All four gradient types (`LinearGradient`, `RadialGradient`, `AngularGradient`, and `EllipticalGradient`) implement `Into<ShapeStyle>`, so you can pass them to `.fill(...)`, `.background(...)`, `.foreground_style(...)`, or `.stroke(...)`. For smoother transitions across complementary hues, set `.color_space(ColorSpace::Oklab)` or `ColorSpace::Oklch`:
 
 ```rust
-let stops = [
+let stops = vec![
     GradientStop::new(Color::hex(0x38BDF8), 0.0),
     GradientStop::new(Color::hex(0x6366F1), 0.55),
     GradientStop::new(Color::hex(0xEC4899), 1.0),
@@ -185,8 +185,11 @@ Apply real-time color matrix filters (`.grayscale`, `.sepia`, `.hue_rotation`, `
 ```rust
 elg! {
     ZStack {
-        LinearGradient::colors([Color::hex(0x38BDF8), Color::hex(0xEC4899)])
-            .from_to(UnitPoint::LEADING, UnitPoint::TRAILING)
+        Rectangle()
+            .fill(
+                LinearGradient::colors([Color::hex(0x38BDF8), Color::hex(0xEC4899)])
+                    .from_to(UnitPoint::LEADING, UnitPoint::TRAILING),
+            )
             .frame(220, 64)
             .mask(
                 Text("ELEGANCE")
