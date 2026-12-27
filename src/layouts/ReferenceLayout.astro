@@ -41,12 +41,18 @@ const {
 <BaseLayout title={title} description={description} activeNav="reference" hasSidebar={true}>
   <div class="docs-shell">
     <aside class="docs-sidebar" id="docs-sidebar" aria-label="API Reference navigator">
-      <div class="sidebar-section" style="margin-bottom:1.1rem;padding-bottom:0.85rem;border-bottom:1px solid var(--border-subtle);">
+      <div class="sidebar-section" style="margin-bottom:0.75rem;padding-bottom:0.75rem;border-bottom:1px solid var(--border-subtle);">
         <ul class="sidebar-list">
           <li>
             <a class={`sidebar-link ${!activeSlug ? 'active' : ''}`} href={withBase('reference/')}>
               <SymbolBadge kind="article" size="sm" />
               <span class="sidebar-link-text">API Reference Overview</span>
+            </a>
+          </li>
+          <li>
+            <a class={`sidebar-link ${activeSlug === 'modifiers' ? 'active' : ''}`} href={withBase('reference/modifiers/')}>
+              <SymbolBadge kind="trait" size="sm" />
+              <span class="sidebar-link-text">All View Modifiers</span>
             </a>
           </li>
           <li>

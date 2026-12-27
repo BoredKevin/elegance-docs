@@ -1,15 +1,18 @@
 ---
 import ReferenceLayout from '../../layouts/ReferenceLayout.astro';
 import SymbolBadge from '../../components/SymbolBadge.astro';
-import { API_REF } from '../../data/api';
+import { API_REF, VIEW_MODIFIERS } from '../../data/api';
 import { withBase } from '../../utils/url';
 
 const toc = API_REF.categories.map((c) => ({ slug: c.id, text: c.title, depth: 2 }));
+const methodsBySlug = new Map(
+  API_REF.symbols.map((s) => [s.slug, s.methods.map((m) => m.name.toLowerCase()).join(' ')]),
+);
 ---
 
 <ReferenceLayout
   title="API Reference"
-  description={`Complete reference for all ${API_REF.symbolCount} public structs, enums, traits, macros, functions, and view modifiers exported by Elegance.`}
+  description={`Complete reference for all ${API_REF.symbolCount} public structs, enums, traits, macros, functions, and ${VIEW_MODIFIERS.length} view modifiers exported by Elegance.`}
   breadcrumbSection="Overview"
   kindLabel="Rust API Reference"
   bandTone="platform"
@@ -25,10 +28,36 @@ const toc = API_REF.categories.map((c) => ({ slug: c.id, text: c.title, depth: 2
       id="ref-filter"
       class="ref-filter-input"
       type="search"
-      placeholder={`Filter ${API_REF.symbolCount} symbols (e.g. Slider, Table, State, ViewExt)…`}
+      placeholder={`Filter ${API_REF.symbolCount} symbols & ${VIEW_MODIFIERS.length} modifiers (e.g. Slider, .on_appear, Router)…`}
       autocomplete="off"
     />
   </div>
+
+  <section class="ref-cat-section" id="matching-modifiers" data-ref-mod-matches hidden>
+    <div class="ref-cat-header">
+      <h2 class="ref-cat-title">Matching View Modifiers</h2>
+      <span class="ref-cat-count" id="ref-mod-match-count">0 matches</span>
+    </div>
+    <p class="ref-cat-desc">
+      Chained modifiers available on every <code>IntoView</code> through <code>eleganceui::prelude::*</code>.
+    </p>
+    <div class="ref-mod-list">
+      {VIEW_MODIFIERS.map((mod) => (
+        <a
+          class="ref-mod-row"
+          href={withBase(`reference/${mod.traitSlug}/#method-${mod.name}`)}
+          data-ref-mod-item={`${mod.name.toLowerCase()} .${mod.name.toLowerCase()} ${mod.traitName.toLowerCase()} ${mod.summary.toLowerCase()}`}
+          hidden
+        >
+          <div class="ref-mod-row-top">
+            <span class="ref-mod-name">{mod.displayName}</span>
+            <span class="ref-mod-trait">{mod.traitName}</span>
+          </div>
+          <p class="ref-mod-summary">{mod.summary}</p>
+        </a>
+      ))}
+    </div>
+  </section>
 
   {API_REF.categories.map((cat) => {
     const items = API_REF.byCategory[cat.id] || [];
@@ -40,12 +69,24 @@ const toc = API_REF.categories.map((c) => ({ slug: c.id, text: c.title, depth: 2
         </div>
         <p class="ref-cat-desc">{cat.description}</p>
 
+        {cat.id === 'modifiers' && (
+          <a class="ref-mod-banner" href={withBase('reference/modifiers/')}>
+            <div>
+              <div class="ref-mod-banner-title">Browse all {VIEW_MODIFIERS.length} view modifiers by method name</div>
+              <div class="ref-mod-banner-desc">
+                Looking for <code>.on_appear</code>, <code>.padding</code>, <code>.popover</code>, or <code>.control_style</code> without guessing the extension trait?
+              </div>
+            </div>
+            <span class="ref-mod-banner-arrow">Open directory →</span>
+          </a>
+        )}
+
         <div class="ref-symbol-grid">
           {items.map((sym) => (
             <a
               class="ref-symbol-card"
               href={withBase(`reference/${sym.slug}/`)}
-              data-ref-item={`${sym.name.toLowerCase()} ${sym.summary.toLowerCase()} ${sym.kind}`}
+              data-ref-item={`${sym.name.toLowerCase()} ${sym.summary.toLowerCase()} ${sym.kind} ${methodsBySlug.get(sym.slug) || ''}`}
             >
               <div class="ref-symbol-card-top">
                 <div class="ref-symbol-card-name">
@@ -67,8 +108,12 @@ const toc = API_REF.categories.map((c) => ({ slug: c.id, text: c.title, depth: 2
   <script>
     const input = document.getElementById('ref-filter') as HTMLInputElement | null;
     const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-ref-section]'));
+    const modSection = document.querySelector<HTMLElement>('[data-ref-mod-matches]');
+    const modRows = Array.from(document.querySelectorAll<HTMLElement>('[data-ref-mod-item]'));
+    const modCountEl = document.getElementById('ref-mod-match-count');
+
     input?.addEventListener('input', () => {
-      const q = input.value.trim().toLowerCase();
+      const q = input.value.trim().toLowerCase().replace(/^\.+/, '');
       for (const sec of sections) {
         const cards = Array.from(sec.querySelectorAll<HTMLElement>('[data-ref-item]'));
         let shown = 0;
@@ -79,6 +124,22 @@ const toc = API_REF.categories.map((c) => ({ slug: c.id, text: c.title, depth: 2
           if (match) shown++;
         }
         sec.hidden = shown === 0;
+      }
+
+      if (modSection) {
+        if (!q) {
+          modSection.hidden = true;
+        } else {
+          let shownMods = 0;
+          for (const row of modRows) {
+            const hay = row.dataset.refModItem || '';
+            const match = hay.includes(q) && shownMods < 16;
+            row.hidden = !match;
+            if (match) shownMods++;
+          }
+          modSection.hidden = shownMods === 0;
+          if (modCountEl) modCountEl.textContent = `${shownMods} ${shownMods === 1 ? 'match' : 'matches'}`;
+        }
       }
     });
   </script>

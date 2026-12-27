@@ -32,7 +32,7 @@ elg! {
     VStack(alignment: .leading, spacing: 12) {
         HStack(spacing: 10) {
             Button("Save Changes", save)
-            Button("Cancel", cancel).button_style(BorderedButtonStyle)
+            Button("Cancel", cancel).style(BorderedButtonStyle)
             Link("Open documentation", open_docs)
         }
         Toggle("Dark mode", dark_mode)
@@ -180,7 +180,7 @@ elg! {
 
 ### Picker & Radio Groups
 
-`Picker` binds to any `Clone + PartialEq + 'static` enum or value and renders as a segmented control by default. Pass `.picker_style(RadioPickerStyle::new())` (or `RadioPickerStyle::horizontal()`) for radio buttons:
+`Picker` binds to any `Clone + PartialEq + 'static` enum or value and renders as a segmented control by default. Pass `.style(RadioPickerStyle::new())` (or `RadioPickerStyle::horizontal()`) for radio buttons:
 
 ```rust
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -194,7 +194,7 @@ elg! {
         (Quality::Balanced, "Balanced"),
         (Quality::Ultra, "Ultra"),
     ])
-    .picker_style(RadioPickerStyle::new())
+    .style(RadioPickerStyle::new())
 }
 ```
 
@@ -239,7 +239,7 @@ elg! {
 
 ### TabView
 
-`TabView` binds to a `State<T>` representing the selected tab and takes `Tab(value, "Label") { ... }` children inside its block. Only the active tab's body is mounted at a time.
+`TabView` binds to a `State<T>` representing the selected tab and takes `Tab(value, "Label") { ... }` children inside its block, or a dynamic list of tabs built from reactive state. Only the active tab's body is mounted at a time. When tabs exceed the available width, the tab strip scrolls smoothly to keep the active tab in view, and if a dynamically removed tab was selected, selection reconciles cleanly.
 
 ```rust
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -255,6 +255,12 @@ elg! {
     }
 }
 ```
+
+### Custom Menu Items & Field-Driven Selection
+
+- **Custom-view menus:** `MenuItem` and `Submenu` accept any `IntoView` inside their block (`MenuItem { HStack { ... } }`). Read `MenuItemHighlightedKey` and `MenuItemDestructiveKey` from the environment inside custom rows to match highlight and destructive styling automatically.
+- **Field-driven selection (`SelectionController`):** Pair a `TextField` with a `.selection(..., controller)` list so Up/Down/Enter keys navigate and activate rows while keyboard focus stays in the search field (publishing the `active_descendant` accessibility relation automatically).
+- **Control styling:** Every control exposes `.style(...)` for per-instance overrides, while `.control_style(...)` (`ControlStyleExt`) sets defaults for an entire subtree. See [Styling & Design Tokens](../styling-and-tokens/).
 
 ### DisclosureGroup
 

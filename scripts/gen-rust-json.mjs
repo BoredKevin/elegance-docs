@@ -30,6 +30,7 @@ const CRATES = [
   'elg-media',
   'elg-platform',
   'elg-core',
+  'elg-test',
 ];
 
 if (!fs.existsSync(path.join(eleganceDir, 'Cargo.toml'))) {
@@ -37,7 +38,7 @@ if (!fs.existsSync(path.join(eleganceDir, 'Cargo.toml'))) {
   process.exit(1);
 }
 
-const args = [`+${toolchain}`, 'doc', '--no-deps'];
+const args = [`+${toolchain}`, 'doc', '--no-deps', '--features', 'eleganceui/test-utils'];
 for (const c of CRATES) {
   args.push('-p', c);
 }

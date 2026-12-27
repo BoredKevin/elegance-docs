@@ -33,12 +33,15 @@ The `eleganceui` facade enables sensible desktop defaults (`inspector` and `imag
 | Feature | Default | What it enables |
 | --- | --- | --- |
 | `inspector` | Yes (desktop) | Live `F12` view inspector and `F7` frame-time overlay |
-| `image-formats` | Yes (desktop) | JPEG, GIF, WebP, and additional decoders beyond built-in PNG |
+| `image-formats` | Yes (desktop) | JPEG, GIF, WebP, BMP, TIFF, and ICO decoders beyond built-in PNG (or enable individual `image-*` features with `default-features = false`) |
 | `webgl` | No | WebGL2 fallback backend for WebAssembly builds without WebGPU |
 | `hotreload` | No | Runtime hot patching with `dx serve --hot-patch` (`subsecond`) |
 | `puffin` | No | Profiling scopes exported to `puffin_viewer` via `ELG_PROFILE=puffin` |
-| `embedded-icons` | Desktop only | Embeds Phosphor icon fonts into the binary instead of fetching them on the web |
+| `embedded-icons` | Desktop only | Embeds Phosphor icon fonts into WebAssembly binaries instead of fetching them on demand |
+| `phosphor-extra` | No | Bundles thin, light, and duotone Phosphor icon weights |
 | `dxc` | No | Links DXC statically on Windows (requires VS 2022 C++ ATL) |
+| `patched-wgpu-hal` | No | Opts into the repository's patched `wgpu-hal` swapchain and DX12 shader cache hooks |
+| `test-utils` | No | Exposes `eleganceui::test` (`elg-test`) for headless component and app testing |
 
 ## Running the Workspace Examples
 

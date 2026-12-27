@@ -1,0 +1,100 @@
+---
+import ReferenceLayout from '../../layouts/ReferenceLayout.astro';
+import { MODIFIER_GROUPS, VIEW_MODIFIERS, getModifiersByGroup } from '../../data/api';
+import { withBase } from '../../utils/url';
+
+const nonEmptyGroups = MODIFIER_GROUPS.map((g) => ({
+  ...g,
+  items: getModifiersByGroup(g.id),
+})).filter((g) => g.items.length > 0);
+
+const otherItems = getModifiersByGroup('other-modifiers');
+if (otherItems.length > 0) {
+  nonEmptyGroups.push({
+    id: 'other-modifiers',
+    title: 'Other Modifiers',
+    description: 'Additional extension trait modifiers available in eleganceui::prelude.',
+    traits: [],
+    items: otherItems,
+  });
+}
+
+const toc = nonEmptyGroups.map((g) => ({ slug: g.id, text: g.title, depth: 2 }));
+---
+
+<ReferenceLayout
+  title="All View Modifiers"
+  description={`Searchable directory of all ${VIEW_MODIFIERS.length} chained view modifiers (such as .padding(), .on_appear(), .background(), .popover(), and .control_style()) available on every IntoView through eleganceui::prelude.`}
+  activeSlug="modifiers"
+  activeCategory="modifiers"
+  breadcrumbSection="View Modifiers"
+  kindLabel="Modifier Directory"
+  bandTone="essentials"
+  graphicSlug="guides/dsl-and-views"
+  toc={toc}
+>
+  <p class="ref-cat-desc" style="margin-bottom:1.25rem;">
+    Every view in Elegance implements <code>IntoView</code> and inherits these modifiers from extension traits re-exported in <code>eleganceui::prelude::*</code>. Filter by method name (with or without a leading dot), description, or trait name.
+  </p>
+
+  <div class="ref-filter-box">
+    <svg class="ref-filter-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="8" />
+      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+    </svg>
+    <input
+      id="mod-filter"
+      class="ref-filter-input"
+      type="search"
+      placeholder={`Filter ${VIEW_MODIFIERS.length} view modifiers (e.g. .on_appear, .padding, .tooltip, .control_style)…`}
+      autocomplete="off"
+    />
+  </div>
+
+  {nonEmptyGroups.map((group) => (
+    <section class="ref-cat-section" id={group.id} data-mod-section>
+      <div class="ref-cat-header">
+        <h2 class="ref-cat-title">{group.title}</h2>
+        <span class="ref-cat-count" data-mod-count>{group.items.length} modifiers</span>
+      </div>
+      <p class="ref-cat-desc">{group.description}</p>
+
+      <div class="ref-mod-list">
+        {group.items.map((mod) => (
+          <a
+            class="ref-mod-row"
+            href={withBase(`reference/${mod.traitSlug}/#method-${mod.name}`)}
+            data-mod-item={`${mod.name.toLowerCase()} .${mod.name.toLowerCase()} ${mod.traitName.toLowerCase()} ${mod.summary.toLowerCase()}`}
+          >
+            <div class="ref-mod-row-top">
+              <span class="ref-mod-name">{mod.displayName}</span>
+              <span class="ref-mod-trait">{mod.traitName}</span>
+            </div>
+            <p class="ref-mod-summary">{mod.summary}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+  ))}
+
+  <script>
+    const input = document.getElementById('mod-filter') as HTMLInputElement | null;
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-mod-section]'));
+    input?.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase().replace(/^\.+/, '');
+      for (const sec of sections) {
+        const rows = Array.from(sec.querySelectorAll<HTMLElement>('[data-mod-item]'));
+        let shown = 0;
+        for (const row of rows) {
+          const hay = row.dataset.modItem || '';
+          const match = !q || hay.includes(q);
+          row.hidden = !match;
+          if (match) shown++;
+        }
+        sec.hidden = shown === 0;
+        const countEl = sec.querySelector<HTMLElement>('[data-mod-count]');
+        if (countEl) countEl.textContent = `${shown} modifiers`;
+      }
+    });
+  </script>
+</ReferenceLayout>

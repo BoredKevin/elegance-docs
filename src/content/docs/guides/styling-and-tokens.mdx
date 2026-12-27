@@ -55,6 +55,36 @@ let translucent = cobalt.with_opacity(0.25);
 let custom = Color::new(0.42, 0.36, 0.96, 1.0);
 ```
 
+## Styling Controls (`.style` & `.control_style`)
+
+Elegance uses two complementary styling layers so you can style either a single control or an entire subtree cleanly:
+
+- **Per-instance `.style(...)`:** Every built-in control (`Button`, `Toggle`, `Checkbox`, `Picker`, `Slider`, `TextField`, `TabView`, `Link`, and more) provides an inherent `.style(...)` method for direct overrides:
+
+```rust
+elg! {
+    HStack(spacing: 10) {
+        Button("Cancel", cancel).style(BorderedButtonStyle)
+        Button("Delete", delete).style(PlainButtonStyle).foreground_style(.danger)
+    }
+}
+```
+
+- **Subtree `.control_style(...)` (`ControlStyleExt`):** Propagates any `ControlStyle` down through `EnvironmentValues` so every matching control in the subtree adopts it automatically without repeating `.style(...)` on each child:
+
+```rust
+elg! {
+    HStack(spacing: 8) {
+        Button("Cut", cut)
+        Button("Copy", copy)
+        Button("Paste", paste)
+    }
+    .control_style(PlainButtonStyle)
+}
+```
+
+Overlay options (`PopoverOptions`, `SheetOptions`, `AlertOptions`, `TooltipOptions`) and `Table` accept `.style(...)` / `.row_style(...)` directly on their options or builder.
+
 ## Custom View Modifiers
 
 Package recurring visual treatments as reusable helper functions or custom `ViewModifier` implementations so your screens stay clean and consistent across dark and light modes.

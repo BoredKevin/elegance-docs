@@ -1,7 +1,14 @@
 ---
 import ReferenceLayout from '../../layouts/ReferenceLayout.astro';
 import SymbolBadge from '../../components/SymbolBadge.astro';
-import { API_REF, getCategory, getSymbolSlug, kindDisplayName } from '../../data/api';
+import {
+  API_REF,
+  VIEW_MODIFIERS,
+  getCategory,
+  getSymbolSlug,
+  isViewLikeSymbol,
+  kindDisplayName,
+} from '../../data/api';
 import type { ApiSymbol } from '../../data/api';
 import { withBase } from '../../utils/url';
 
@@ -20,6 +27,31 @@ const { sym } = Astro.props;
 const category = getCategory(sym.category);
 const initializers = sym.methods.filter((m) => !m.hasSelf);
 const instanceMethods = sym.methods.filter((m) => m.hasSelf);
+const showViewModifiers = isViewLikeSymbol(sym);
+
+const commonModifierHighlights = [
+  {
+    title: 'Layout & Sizing',
+    names: ['padding', 'frame', 'frame_flexible', 'aspect_ratio', 'layout_priority'],
+  },
+  {
+    title: 'Decoration & Effects',
+    names: ['background', 'background_in', 'overlay', 'border', 'corner_radius', 'opacity', 'shadow'],
+  },
+  {
+    title: 'Lifecycle & Events',
+    names: ['on_appear', 'on_disappear', 'on_change', 'task', 'on_click', 'on_hover_change', 'on_key', 'disabled'],
+  },
+  {
+    title: 'Overlays, Styling & A11y',
+    names: ['popover', 'sheet', 'alert', 'tooltip', 'context_menu', 'control_style', 'accessibility_label', 'accessibility_live_region', 'animation', 'transition'],
+  },
+].map((group) => ({
+  title: group.title,
+  mods: group.names
+    .map((n) => VIEW_MODIFIERS.find((m) => m.name === n))
+    .filter((m): m is (typeof VIEW_MODIFIERS)[number] => Boolean(m)),
+}));
 
 function escapeHtml(s: string): string {
   return s
@@ -61,6 +93,7 @@ const bandByCategory: Record<string, 'start' | 'essentials' | 'visuals' | 'platf
   'events-a11y': 'platform',
   'app-windows': 'platform',
   desktop: 'platform',
+  testing: 'platform',
   wgpu: 'visuals',
 };
 
@@ -77,6 +110,7 @@ const graphicByCategory: Record<string, string> = {
   'events-a11y': 'guides/accessibility',
   'app-windows': 'guides/windows-and-desktop',
   desktop: 'guides/windows-and-desktop',
+  testing: 'guides/inspector-and-debugging',
   wgpu: 'guides/canvas-and-wgpu',
 };
 
@@ -100,6 +134,9 @@ if (instanceMethods.length > 0) {
     text: sym.name.endsWith('Ext') ? 'View Modifiers' : 'Methods & Builders',
     depth: 2,
   });
+}
+if (showViewModifiers) {
+  toc.push({ slug: 'view-modifiers', text: 'Available View Modifiers', depth: 2 });
 }
 if (sym.traits.length > 0) toc.push({ slug: 'traits', text: 'Implemented Traits', depth: 2 });
 ---
@@ -250,6 +287,48 @@ if (sym.traits.length > 0) toc.push({ slug: 'traits', text: 'Implemented Traits'
           </div>
         ))}
       </div>
+    </section>
+  )}
+
+  {showViewModifiers && (
+    <section id="view-modifiers">
+      <h2 class="ref-section-title">Available View Modifiers</h2>
+      <details
+        class="ref-view-mods-details"
+        open={sym.name === 'View' || sym.name === 'IntoView'}
+      >
+        <summary class="ref-view-mods-summary">
+          <span>
+            {sym.name} supports all {VIEW_MODIFIERS.length} chained view modifiers from <code>eleganceui::prelude::*</code>
+          </span>
+          <a
+            class="ref-mod-banner-arrow"
+            href={withBase('reference/modifiers/')}
+          >
+            Browse all {VIEW_MODIFIERS.length} →
+          </a>
+        </summary>
+        <div class="ref-view-mods-body">
+          <div class="ref-view-mods-grid">
+            {commonModifierHighlights.map((group) => (
+              <div class="ref-view-mods-group">
+                <div class="ref-view-mods-group-title">{group.title}</div>
+                <div class="ref-view-mods-chips">
+                  {group.mods.map((mod) => (
+                    <a
+                      class="ref-view-mods-chip"
+                      href={withBase(`reference/${mod.traitSlug}/#method-${mod.name}`)}
+                      title={`${mod.traitName} — ${mod.summary}`}
+                    >
+                      .{mod.name}()
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </details>
     </section>
   )}
 
