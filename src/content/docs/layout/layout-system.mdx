@@ -142,18 +142,18 @@ Because each modifier wraps the view directly above it, changing the order of `.
 
 ```rust
 // Padding INSIDE the card background (the card pill grows around the text):
-elg! {
+let roomy_pill = elg! {
     Text("Deploy")
         .padding(horizontal: 16, vertical: 8)
         .background_in(.accent, RoundedRectangle(8))
-}
+};
 
 // Padding OUTSIDE the card background (adds outer margin around a tight pill):
-elg! {
+let tight_pill = elg! {
     Text("Deploy")
         .background_in(.accent, RoundedRectangle(8))
         .padding(horizontal: 16, vertical: 8)
-}
+};
 ```
 
 `.background`, `.background_in`, `.background_view`, and `.overlay` never change the layout size of the view they decorate. They measure against the primary view's resolved size and draw behind or in front of it.

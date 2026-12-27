@@ -94,9 +94,14 @@ fn typing_and_clicking_add_appends_a_task() {
       description: 'Dispatches text or key input to the currently focused element and returns the resulting Frame.',
     },
     {
-      name: 'advance(seconds) / set_time(seconds) / settle(max_frames)',
-      type: 'f64 / usize -> Frame',
-      description: 'Drives the deterministic frame clock forward to assert mid-animation or settled states.',
+      name: 'advance(seconds) / set_time(seconds)',
+      type: 'f64 -> Frame',
+      description: 'Moves the deterministic frame clock and runs a frame, to assert states during and after an animation.',
+    },
+    {
+      name: 'settle(max_frames)',
+      type: 'usize -> Frame',
+      description: 'Runs frames until no effect, lifecycle action, or change is waiting. It does not move the clock, so it does not finish an animation.',
     },
     {
       name: 'render_pixels(&GpuContext)',
@@ -118,7 +123,7 @@ assert!(window.press_by_label("Expand"));
 let mid = window.advance(0.15);
 assert!(mid.animating);
 
-let end = window.settle(120);
+let end = window.advance(1.0);
 assert!(!end.animating);
 ```
 
@@ -160,27 +165,55 @@ fn export_button_opens_save_dialog_and_notifies() {
 
 ## Full App Integration Tests (`AppHarness` & `FakePlatform`)
 
-When you need to test behaviors owned by `App` rather than a single view, such as multi-window creation, `App::on_close_request` guards, native menu bar actions, or app-level `Keymap` dispatch, use `AppHarness` (backed by `FakePlatform` and an offscreen backend):
+When you need to test behaviors owned by `App` rather than a single view, such as multi-window creation, `App::on_close_request` guards, native menu bar actions, or app-level `Keymap` dispatch, use `AppHarness` (backed by `FakePlatform` and an offscreen backend). Its `app` is the `App` of the `elg-app` crate, whose windows take a `ViewContent`, so add `elg-app` to your `[dev-dependencies]` next to `eleganceui`:
 
 ```rust
+use elg_app::ViewContent;
 use eleganceui::prelude::*;
-use eleganceui::test::{one_at_a_time, AppHarness};
+use eleganceui::test::{have_gpu, one_at_a_time, AppHarness};
+use std::{cell::Cell, rc::Rc};
+
+#[component]
+fn EditorView() -> impl IntoView {
+    let app = Environment::<AppKey>::new().get();
+
+    elg! {
+        // Quits as soon as it is shown, as "Quit" in a menu would.
+        Text("Unsaved draft").on_appear(move || {
+            if let Some(app) = &app {
+                app.quit();
+            }
+        })
+    }
+}
 
 #[test]
-fn close_guard_keeps_window_open_when_unsaved() -> Result<(), Error> {
+fn quitting_waits_for_the_answer_about_unsaved_work() -> Result<(), Error> {
+    if !have_gpu() {
+        return Ok(());
+    }
+
     let _serial = one_at_a_time();
     let mut harness = AppHarness::new();
-    harness.inline_renderer();
+    let asked = Rc::new(Cell::new(0));
 
-    harness.app.window(WindowDesc::new("Editor").size(400, 300), EditorView);
-    harness.app.on_close_request(|_req| CloseAnswer::Stay);
+    let count = asked.clone();
+    harness.app.on_close_request(move |request| {
+        count.set(count.get() + 1);
 
-    let exit = harness.run_on_loop(|host| {
-        // Drive platform events, step frames, and quit when assertions finish
-        Ok(std::process::ExitCode::SUCCESS)
-    })?;
+        // Stay for now, and go on once the "dialog" was answered.
+        let request = request.clone();
+        after(0.05, move || request.proceed());
+        CloseAnswer::Stay
+    });
+    harness.app.window(
+        WindowDesc::new("Editor").size(400, 300),
+        ViewContent::new(EditorView.into_view()),
+    );
 
-    assert_eq!(exit, std::process::ExitCode::SUCCESS);
+    harness.run()?;
+
+    assert_eq!(asked.get(), 1);
     Ok(())
 }
 ```
@@ -194,8 +227,8 @@ fn close_guard_keeps_window_open_when_unsaved() -> Result<(), Error> {
 Most behavioral tests stay fast and dependency-free on the CPU. When you also want to verify shaders, gradients, clipping, or custom `Canvas` drawing pixel-by-pixel, request a `GpuContext` and call `window.render_pixels(&ctx)`:
 
 ```rust
+use eleganceui::prelude::*;
 use eleganceui::test::{gpu_context, have_gpu, TestWindow};
-use eleganceui::GpuOptions;
 
 #[test]
 fn accent_badge_renders_expected_color() -> Result<(), eleganceui::Error> {
@@ -203,7 +236,7 @@ fn accent_badge_renders_expected_color() -> Result<(), eleganceui::Error> {
         return Ok(());
     }
 
-    let ctx = gpu_context(GpuOptions::from_env())?;
+    let ctx = gpu_context(Default::default())?;
     let mut window = TestWindow::sized(elg! { AccentBadge() }, 120.0, 60.0);
     let pixels = window.render_pixels(&ctx)?;
 

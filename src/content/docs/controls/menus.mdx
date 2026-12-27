@@ -104,7 +104,7 @@ fn WorkspaceMenuRow(
                     let color = if highlighted {
                         env.color(ThemeColor::OnAccent)
                     } else if destructive {
-                        env.color(ThemeColor::Destructive)
+                        env.color(ThemeColor::Danger)
                     } else {
                         env.color(ThemeColor::Secondary)
                     };
@@ -120,11 +120,11 @@ fn AccountMenu() -> impl IntoView {
         MenuButton("Workspace", move || elg! {
             Menu {
                 MenuItem(action: move || { /* switch workspace */ }) {
-                    WorkspaceMenuRow(name: "Acme Core".into(), badge: "12".into())
+                    WorkspaceMenuRow(name: "Acme Core", badge: "12")
                 }
                 Separator()
                 MenuItem(action: move || { /* leave workspace */ }) {
-                    WorkspaceMenuRow(name: "Leave Workspace".into(), badge: "Danger".into())
+                    WorkspaceMenuRow(name: "Leave Workspace", badge: "Danger")
                 }
                 .destructive(true)
             }
@@ -139,8 +139,14 @@ Attach `.context_menu(builder)` to any view (a list row, canvas item, tab header
 
 ```rust
 #[component]
-fn FileRowItem(file: FileEntry, on_rename: impl FnMut() + Clone + 'static, on_delete: impl FnMut() + Clone + 'static) -> impl IntoView {
+fn FileRowItem(
+    file: FileEntry,
+    files: State<Vec<FileEntry>>,
+    renaming: State<Option<u64>>,
+) -> impl IntoView {
+    let id = file.id;
     let path = file.path.clone();
+    let clipboard = Environment::<ClipboardKey>::new().get();
 
     elg! {
         HStack(spacing: 8) {
@@ -151,20 +157,21 @@ fn FileRowItem(file: FileEntry, on_rename: impl FnMut() + Clone + 'static, on_de
         .padding(horizontal: 10, vertical: 6)
         .content_shape(Rectangle())
         .context_menu(move || {
+            // The menu is built each time it opens, so give each build its own copies.
             let path = path.clone();
-            let mut on_rename = on_rename.clone();
-            let mut on_delete = on_delete.clone();
+            let clipboard = clipboard.clone();
 
             elg! {
                 Menu {
-                    MenuItem("Rename", move || on_rename())
+                    MenuItem("Rename", move || renaming.set(Some(id)))
                         .shortcut("F2")
-                    MenuItem("Copy Path", move || { let _ = &path; })
+                    MenuItem("Copy Path", move || clipboard.set_text(&path))
                     Separator()
-                    MenuItem("Delete", move || on_delete())
+                    MenuItem("Delete", move || { files.update(|all| all.retain(|f| f.id != id)); })
                         .destructive(true)
                 }
             }
+            .into_view()
         })
     }
 }

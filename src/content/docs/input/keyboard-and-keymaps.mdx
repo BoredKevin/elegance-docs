@@ -21,9 +21,7 @@ Keyboard events are dispatched starting at the currently focused view and bubble
 use eleganceui::prelude::*;
 
 #[component]
-fn InspectorDrawer(open: Binding<bool>, on_save: impl FnMut() + 'static) -> impl IntoView {
-    let mut save = on_save;
-
+fn InspectorDrawer(open: Binding<bool>, unsaved: State<bool>) -> impl IntoView {
     elg! {
         VStack(spacing: 12) {
             Text("Inspector").font(.headline)
@@ -39,7 +37,8 @@ fn InspectorDrawer(open: Binding<bool>, on_save: impl FnMut() + 'static) -> impl
 
             let shortcut = KeyboardShortcut::primary(Key::Letter('S'));
             if event.key == shortcut.key && event.modifiers == shortcut.modifiers {
-                save();
+                // Write the changes, then:
+                unsaved.set(false);
                 return true;
             }
 

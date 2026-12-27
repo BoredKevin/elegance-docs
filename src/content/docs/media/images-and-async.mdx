@@ -36,7 +36,7 @@ elg! {
             .frame(width: 160, height: 100)
 
         // 3. Already-loaded encoded bytes in memory
-        Image::data(raw_bytes)
+        Image(raw_bytes)
             .resizable()
             .content_mode(.fit)
             .frame(width: 100, height: 100)

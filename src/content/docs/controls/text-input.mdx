@@ -111,7 +111,7 @@ fn highlight_query(text: &str) -> Vec<TextSpan> {
         if let Some(colon) = token.find(':') {
             spans.push(
                 TextSpan::new(begin, begin + colon + 1)
-                    .style(RunStyle::new().weight(Weight::SemiBold).color(Color::rgb(0.22, 0.56, 0.98)))
+                    .style(RunStyle::new().weight(Weight::Semibold).color(Color::rgb(0.22, 0.56, 0.98)))
                     .label("filter key"),
             );
         } else if token.starts_with('#') && token.len() > 1 {

@@ -103,9 +103,9 @@ fn WorkspaceSidebar() -> impl IntoView {
     elg! {
         VStack(alignment: .leading, spacing: 6) {
             Text("Workspace").font(.headline)
-            Link::to("Overview", AppRoute::Overview)
-            Link::to("Issue #42", AppRoute::Issue { id: 42 })
-            Link::to("Settings", AppRoute::Settings)
+            Link("Overview", to: AppRoute::Overview)
+            Link("Issue #42", to: AppRoute::Issue { id: 42 })
+            Link("Settings", to: AppRoute::Settings)
             Spacer()
         }
         .padding(14)

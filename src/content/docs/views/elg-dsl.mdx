@@ -13,22 +13,22 @@ import TopicList from '../../../components/TopicList.astro';
 Every element line inside `elg!` follows one simple expansion rule:
 
 ```rust
-// Inside elg! { ... }:
-VStack(alignment: .leading, spacing: 12) {
-    Text("Welcome").font(.title)
-    Button("Continue", on_continue)
-}
-.padding(24)
+// With elg!:
+let with_macro = elg! {
+    VStack(alignment: .leading, spacing: 12) {
+        Text("Welcome").font(.title)
+        Button("Continue", move || step.set(2))
+    }
+    .padding(24)
+};
 
-// Expands conceptually to plain Rust:
-VStack::elg_new(())
+// The same view in plain Rust:
+let plain_rust = VStack::new()
     .alignment(HorizontalAlignment::Leading)
     .spacing(12)
-    .elg_children(vec![
-        Text::elg_new(("Welcome",)).font(Font::title()).into_view(),
-        Button::elg_new(("Continue", on_continue)).into_view(),
-    ])
-    .padding(24)
+    .child(Text::new("Welcome").font(Font::title()))
+    .child(Button::new("Continue", move || step.set(2)))
+    .padding(24);
 ```
 
 Three traits power that expansion:

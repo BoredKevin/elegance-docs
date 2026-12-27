@@ -151,28 +151,28 @@ enum PulsePhase {
 }
 
 elg! {
-    PhaseAnimator([PulsePhase::Rest, PulsePhase::Expand, PulsePhase::Glow], |phase| {
-        elg! {
-            Circle()
-                .fill(move || match phase.get() {
-                    PulsePhase::Glow => Color::hex(0x38BDF8),
-                    _ => Color::hex(0x6366F1),
-                })
-                .frame(52, 52)
-                .scale_effect(move || match phase.get() {
-                    PulsePhase::Rest => 1.0,
-                    PulsePhase::Expand => 1.18,
-                    PulsePhase::Glow => 1.08,
-                })
-                .opacity(move || if phase.get() == PulsePhase::Glow { 0.75 } else { 1.0 })
-        }
-    })
-    .animation_for(|phase| match phase {
-        PulsePhase::Expand => Animation::spring(0.35, 0.68),
-        _ => Animation::smooth(0.45),
-    })
-    .dwell(0.5)
-    .repeating(true)
+    PhaseAnimator(
+        [PulsePhase::Rest, PulsePhase::Expand, PulsePhase::Glow],
+        animation_for: |phase: &PulsePhase| match phase {
+            PulsePhase::Expand => Animation::spring(0.35, 0.68),
+            _ => Animation::smooth(0.45),
+        },
+        dwell: 0.5,
+        repeating: true,
+    ) { phase in
+        Circle()
+            .fill(move || match phase.get() {
+                PulsePhase::Glow => Color::hex(0x38BDF8),
+                _ => Color::hex(0x6366F1),
+            })
+            .frame(52, 52)
+            .scale_effect(move || match phase.get() {
+                PulsePhase::Rest => 1.0,
+                PulsePhase::Expand => 1.18,
+                PulsePhase::Glow => 1.08,
+            })
+            .opacity(move || if phase.get() == PulsePhase::Glow { 0.75 } else { 1.0 })
+    }
 }
 ```
 
@@ -189,12 +189,13 @@ Inside the closure, `TimelineContext` provides `ctx.time()`, `ctx.elapsed()`, `c
 
 ```rust
 elg! {
-    TimelineView::periodic(1.0, |ctx| elg! {
+    TimelineView(
+        TimelineSchedule::periodic(1.0).reduced_motion(ReducedMotionPolicy::RunNormally),
+    ) { ctx in
         Text(move || format!("Elapsed: {:.0}s", ctx.elapsed()))
             .font(Font::mono(16.0, .semibold))
             .monospaced_digits()
-    })
-    .reduced_motion(ReducedMotionPolicy::RunNormally)
+    }
 }
 ```
 
@@ -203,39 +204,44 @@ elg! {
 To animate a single visual element smoothly from one location in the view tree to another (such as an active tab pill, a selected filter chip, or a thumbnail expanding into a header), create a shared `Namespace` and tag both views with `.matched_geometry(id, namespace)`:
 
 ```rust
-let tabs_ns = Namespace::new();
-let selected = State::new(0_usize);
-let labels = ["Overview", "Activity", "Settings"];
-
-elg! {
-    HStack(spacing: 6) {
-        ForEach(0..labels.len(), id: |i| *i) { idx in
-            ZStack {
-                if selected.get() == idx {
-                    RoundedRectangle(8)
-                        .fill(.accent)
-                        .matched_geometry("tab-pill", tabs_ns)
-                }
-                Text(labels[idx])
-                    .font(Font::platform(14.0, .semibold))
-                    .foreground_style(move || {
-                        if selected.get() == idx {
-                            ShapeStyle::Color(Color::WHITE)
-                        } else {
-                            ShapeStyle::Color(Color::hex(0x94A3B8))
-                        }
-                    })
-                    .padding(horizontal: 14, vertical: 8)
-            }
-            .on_click(move |_| {
-                with_animation(Animation::spring(0.32, 0.84), move || {
-                    selected.set(idx);
-                });
+#[component]
+fn PillTab(label: String, index: usize, selected: State<usize>, pill: Namespace) -> impl IntoView {
+    elg! {
+        Text(label)
+            .font(Font::platform(14.0, .semibold))
+            .foreground_style(move || {
+                if selected.get() == index { ThemeColor::OnAccent } else { ThemeColor::Secondary }
             })
-        }
+            .padding(horizontal: 14, vertical: 8)
+            .background_view(elg! {
+                ZStack {
+                    if selected.get() == index {
+                        RoundedRectangle(8)
+                            .fill(.accent)
+                            .matched_geometry("tab-pill", pill)
+                    }
+                }
+            })
+            .on_click(move |_| {
+                with_animation(Animation::spring(0.32, 0.84), move || selected.set(index));
+            })
     }
-    .padding(4)
-    .background_in(.surface, RoundedRectangle(12))
+}
+
+#[component]
+fn PillTabs() -> impl IntoView {
+    let pill = Namespace::new();
+    let selected = State::new(0_usize);
+
+    elg! {
+        HStack(spacing: 6) {
+            PillTab(label: "Overview", index: 0_usize, selected: selected, pill: pill.clone())
+            PillTab(label: "Activity", index: 1_usize, selected: selected, pill: pill.clone())
+            PillTab(label: "Settings", index: 2_usize, selected: selected, pill: pill)
+        }
+        .padding(4)
+        .background_in(.surface, RoundedRectangle(12))
+    }
 }
 ```
 
@@ -244,6 +250,15 @@ For finer control, use `.matched_geometry_with(id, namespace, |o| ...)` to match
 <Callout type="warning" title="Keep Namespace stable across re-renders and wrap swaps in with_animation">
   Two common gotchas with `.matched_geometry`: first, construct `Namespace::new()` inside component state (or once outside the changing branch) so both the outgoing and incoming views reference the exact same namespace ID. Second, mutate the state that swaps views inside `with_animation(...)`; without an active animation transaction, the new view snaps straight to its destination.
 </Callout>
+
+<LiveDemo
+  example="motion"
+  title="Motion"
+  height={360}
+  caption="Switch the span to see the highlight travel, and press Launch to run the phases once."
+/>
+
+The [`motion` example](https://github.com/EleganceUI/elegance/blob/main/examples/motion.rs) uses all three together: `.matched_geometry` for the tabs, `PhaseAnimator` with a `.trigger(...)` for the rocket, and a `TimelineView` that draws the dial in a `Canvas` and slows to one step a second when the system asks for less motion.
 
 <TopicList
   heading="Keyframe, Phase & Hero APIs"

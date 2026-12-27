@@ -775,4 +775,68 @@ fn Counter() -> impl IntoView {
     }
 }`,
   },
+  {
+    id: 'split-view',
+    title: 'Split View',
+    tagline: 'Resizable sidebar and a pane that closes by its divider',
+    description:
+      'A NavigationSplitView with a VSplitView inside it: drag the dividers to resize, drag well past the smallest size to close, and reopen from a button at the size the pane had.',
+    height: 420,
+    tags: ['NavigationSplitView', 'VSplitView', 'PaneExt'],
+    wide: true,
+    guideSlug: 'navigation/stacks-and-split-views',
+    sourceSnippet: `Notes()
+    .frame(min_height: 80, max_height: 260)
+    .pane_size(notes_height)
+    .pane_visible(notes_visible)`,
+  },
+  {
+    id: 'task-board',
+    title: 'Task Board',
+    tagline: 'Typed drag and drop between columns, with labels to drop on cards',
+    description:
+      'Cards move between columns and labels drop onto cards, matched by the Rust type of the payload, with a floating preview, highlighted targets, and a context menu that does the same without dragging.',
+    height: 460,
+    tags: ['draggable', 'drop_destination', 'ContextMenu'],
+    wide: true,
+    guideSlug: 'input/drag-and-drop',
+    sourceSnippet: `.drop_destination_with(
+    move |dropped: DraggedTask, _| {
+        move_task(tasks, dropped.id, stage);
+        true
+    },
+    move |options| {
+        options
+            .is_targeted(targeted)
+            .validate(move |dropped, _| dropped.from != stage)
+    },
+)`,
+  },
+  {
+    id: 'command-palette',
+    title: 'Command Palette',
+    tagline: 'A text field that drives a list, with a shortcut and a focus trap',
+    description:
+      'Type to filter, move with the arrow keys, and run with Enter while the keyboard stays in the field. A live region announces the number of matches to screen readers.',
+    height: 460,
+    tags: ['SelectionController', 'Keymap', 'LiveRegion'],
+    guideSlug: 'input/accessibility-and-live-regions',
+    sourceSnippet: `TextField("Type a command...", query)
+    .selection_controller(controller)`,
+  },
+  {
+    id: 'motion',
+    title: 'Motion',
+    tagline: 'Matched geometry, a phase animator, and a canvas on a timeline',
+    description:
+      'A highlight that travels between tabs, a rocket that runs through named phases, and a dial drawn for the current time, each respecting the reduced motion setting.',
+    height: 360,
+    tags: ['matched_geometry', 'PhaseAnimator', 'TimelineView', 'Canvas'],
+    guideSlug: 'visuals/keyframes-phases-and-hero',
+    sourceSnippet: `if selected.get() == index {
+    Capsule()
+        .fill(.accent)
+        .matched_geometry("highlight", highlight.clone())
+}`,
+  },
 ];

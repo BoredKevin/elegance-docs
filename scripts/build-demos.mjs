@@ -31,6 +31,10 @@ export const DEFAULT_DEMOS = [
   'animation',
   'popover',
   'grids',
+  'split-view',
+  'task-board',
+  'command-palette',
+  'motion',
 ];
 
 const SKIP_FILES = new Set(['Caddyfile', '_headers']);

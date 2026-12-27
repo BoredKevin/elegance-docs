@@ -70,8 +70,9 @@ struct CompactMode;
 
 impl EnvironmentKey for CompactMode {
     type Value = bool;
+    const NAME: &'static str = "myapp.compact_mode";
 
-    fn default_value() -> bool {
+    fn default_value(_: &EnvironmentValues) -> bool {
         false
     }
 }
@@ -163,7 +164,7 @@ Putting all of these pieces together, here is the exact sequence that runs when 
 
 Elegance keeps UI state single-threaded on the main thread so reactive handles stay `Copy`, lock-free, and fast:
 
-- **Background work:** Offload heavy computation or blocking I/O to worker threads with `.task(|ctx| ...)` or `std::thread::spawn`, and send results back to the UI thread with `post_to_ui_thread(move || ...)`.
+- **Background work:** Offload heavy computation or blocking I/O with `.task(|ctx| ctx.spawn(work, then))`: `work` runs on a worker thread and `then` gets its result on the UI thread, where it may write `State`. Reactive handles are not `Send`, so a thread of your own can only hand plain data to `post_to_ui_thread(move || ...)`.
 - **Typed errors:** Fallible framework calls return `Result<T, Error>`, categorized by `ErrorKind`: `Resource` (missing files or decoders), `Gpu` (adapter or surface failure), `Platform` (OS service error), and `Usage` (API misuse, such as calling `App::run()` off the main thread).
 - **App-code panic boundary:** On desktop builds, panics inside component bodies or event callbacks are caught at the boundary and reported through the app error handler rather than taking down the whole window loop silently. On WebAssembly, unwinding is unavailable so panics abort the module.
 

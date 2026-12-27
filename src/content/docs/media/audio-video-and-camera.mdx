@@ -29,7 +29,7 @@ elg! {
     VStack(alignment: .leading, spacing: 10) {
         HStack(spacing: 12) {
             Button(
-                move || if status_player.is_playing() { "Pause" } else { "Play" },
+                Text(move || if status_player.is_playing() { "Pause" } else { "Play" }.to_string()),
                 move || toggle_player.toggle(),
             )
             Text(move || format!("{:.1}s / {:.1}s", player.time(), player.duration()))
@@ -100,12 +100,13 @@ let recorder = AudioRecorder::new(AudioRecorderOptions {
 let rec_btn = recorder.clone();
 let rec_save = recorder.clone();
 let rec_ui = recorder.clone();
+let rec_level = recorder.clone();
 
 elg! {
     VStack(alignment: .leading, spacing: 10) {
         HStack(spacing: 10) {
             Button(
-                move || if rec_ui.is_recording() { "Stop" } else { "Record" },
+                Text(move || if rec_ui.is_recording() { "Stop" } else { "Record" }.to_string()),
                 move || rec_btn.toggle(),
             )
             Button("Export WAV", move || {
@@ -114,7 +115,7 @@ elg! {
         }
 
         // Live meter bar driven by recorder.level() (0.0..=1.0)
-        Progress(move || recorder.level())
+        Progress(move || rec_level.level())
             .frame(width: 240)
 
         Text(move || format!("Recorded {:.1}s", recorder.duration()))
@@ -144,11 +145,10 @@ elg! {
 
         VideoControls(&player)
 
-        if !err_player.error().is_empty() {
-            Text(move || err_player.error())
-                .font(.caption)
-                .foreground_style(.danger)
-        }
+        // Empty, and so nothing to see, until the file cannot be played
+        Text(move || err_player.error())
+            .font(.caption)
+            .foreground_style(.danger)
     }
 }
 ```

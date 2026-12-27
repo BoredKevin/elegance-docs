@@ -60,7 +60,7 @@ Because themes live in the view environment, overrides apply naturally to an ent
 ```rust
 let custom_tokens = TokenSet::new()
     .colour_schemes(
-        "brand.badge.bg",
+        "app.badge.background",
         Color::hex(0xDBEAFE),
         Color::hex(0x1E3A8A),
     )
@@ -116,7 +116,7 @@ elg! {
         }),
         RoundedRectangle(8),
     )
-    .on_hover(move |inside| hovered.set(inside))
+    .hovered(hovered)
 }
 ```
 

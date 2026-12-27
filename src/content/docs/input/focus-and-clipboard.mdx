@@ -63,7 +63,7 @@ Elegance provides two container modifiers from `FocusExt`:
 use eleganceui::prelude::*;
 
 #[component]
-fn RenameDialog(open: State<bool>, name: State<String>, on_confirm: impl FnMut() + 'static) -> impl IntoView {
+fn RenameDialog(open: State<bool>, name: State<String>) -> impl IntoView {
     let trap_handle = FocusHandle::new();
 
     elg! {
@@ -73,7 +73,11 @@ fn RenameDialog(open: State<bool>, name: State<String>, on_confirm: impl FnMut()
             HStack(spacing: 8) {
                 Spacer()
                 Button("Cancel", move || open.set(false))
-                Button("Rename", on_confirm).style(PrimaryButtonStyle)
+                Button("Rename", move || {
+                    // Save `name`, then:
+                    open.set(false);
+                })
+                .style(ProminentButtonStyle)
             }
         }
         .padding(20)
@@ -102,22 +106,25 @@ There are two ways to obtain a `FocusHandle`:
 ```rust
 #[component]
 fn FormFooter() -> impl IntoView {
+    // `FocusManager` is a cheap handle: give each action its own clone.
     let focus_manager = Environment::<FocusKey>::new().get();
+    let (previous, next, clear) =
+        (focus_manager.clone(), focus_manager.clone(), focus_manager);
 
     elg! {
         HStack(spacing: 8) {
             Button("Previous Field", move || {
-                if let Some(focus) = &focus_manager {
+                if let Some(focus) = &previous {
                     focus.focus_previous();
                 }
             })
             Button("Next Field", move || {
-                if let Some(focus) = &focus_manager {
+                if let Some(focus) = &next {
                     focus.focus_next();
                 }
             })
             Button("Clear Focus", move || {
-                if let Some(focus) = &focus_manager {
+                if let Some(focus) = &clear {
                     focus.clear();
                 }
             })
@@ -167,17 +174,17 @@ use eleganceui::prelude::*;
 #[component]
 fn ShareSnippet(code: String, status: State<String>) -> impl IntoView {
     let clipboard = Environment::<ClipboardKey>::new().get();
-    let code_for_copy = code.clone();
+    let paste_from = clipboard.clone();
 
     elg! {
         HStack(spacing: 8) {
             Button("Copy Snippet", move || {
-                clipboard.set_text(&code_for_copy);
+                clipboard.set_text(&code);
                 status.set("Copied to clipboard".into());
             })
 
             Button("Paste", move || {
-                if let Some(pasted) = clipboard.text() {
+                if let Some(pasted) = paste_from.text() {
                     status.set(format!("Pasted {} characters", pasted.len()));
                 } else {
                     status.set("Clipboard has no text".into());

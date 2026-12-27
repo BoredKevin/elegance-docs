@@ -23,9 +23,9 @@ For most custom interactive surfaces, prefer `.on_activate` over `.on_click`. Wh
 use eleganceui::prelude::*;
 
 #[component]
-fn InteractiveCard(title: String, on_open: impl FnMut() + 'static) -> impl IntoView {
+fn InteractiveCard(title: String, opened: State<bool>) -> impl IntoView {
     let hovered = State::new(false);
-    let clicks = State::new(0);
+    let mut clicks = State::new(0);
 
     elg! {
         VStack(alignment: .leading, spacing: 6) {
@@ -42,7 +42,7 @@ fn InteractiveCard(title: String, on_open: impl FnMut() + 'static) -> impl IntoV
         }
         .padding(16)
         .background_in(
-            move || if hovered.get() { ThemeColor::SurfaceHover } else { ThemeColor::Surface },
+            move || if hovered.get() { ThemeColor::SurfaceRaised } else { ThemeColor::Surface },
             RoundedRectangle(10),
         )
         .hovered(hovered)
@@ -54,7 +54,7 @@ fn InteractiveCard(title: String, on_open: impl FnMut() + 'static) -> impl IntoV
             }
         })
         .on_double_click(move |_event| clicks.set(0))
-        .on_activate(on_open)
+        .on_activate(move || opened.set(true))
     }
 }
 ```
@@ -131,7 +131,8 @@ Returning `true` consumes the event and stops further propagation. Returning `fa
 
 ```rust
 elg! {
-    Canvas(|ctx, size| {
+    Canvas(move |ctx| {
+        let size = ctx.size();
         draw_scrub_bar(ctx, size, progress.get());
     })
     .frame(width: 280, height: 32)
@@ -174,7 +175,7 @@ use eleganceui::prelude::*;
 
 #[component]
 fn SpringTile() -> impl IntoView {
-    let offset = State::new(Point::ZERO);
+    let offset = State::new(Point::default());
     let dragging = State::new(false);
 
     let drag = DragGesture::new()
@@ -186,12 +187,12 @@ fn SpringTile() -> impl IntoView {
         .on_ended(move |_event| {
             dragging.set(false);
             with_animation(Animation::spring(0.35, 0.8), move || {
-                offset.set(Point::ZERO);
+                offset.set(Point::default());
             });
         })
         .on_cancelled(move || {
             dragging.set(false);
-            offset.set(Point::ZERO);
+            offset.set(Point::default());
         });
 
     elg! {

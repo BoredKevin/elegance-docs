@@ -88,6 +88,7 @@ When you choose `TitleBar::Integrated`, your view content extends to the very to
 2. **`WindowControls`** renders minimize, maximize, and close caption buttons on platforms where integrated title bars do not paint native buttons automatically, while respecting `WindowControlsStyle::Automatic`, `Caption`, or `TrafficLights`.
 
 ```rust
+use eleganceui::Os;
 use eleganceui::prelude::*;
 
 #[component]
@@ -103,11 +104,11 @@ fn IntegratedHeader(title: String) -> impl IntoView {
             Spacer()
 
             if Os::current() != Os::MacOs {
-                WindowControls::new()
+                WindowControls()
             }
         }
         .padding_insets(EdgeInsets::symmetric(12.0, 8.0))
-        .frame_flexible(|f| f.min_height(40.0).max_width(f32::INFINITY))
+        .frame(min_height: 40, max_width: .infinity)
         .window_drag_area(true)
     }
 }
@@ -146,7 +147,7 @@ fn WindowLauncher() -> impl IntoView {
                     .size(860, 620)
                     .min_size(480.0, 360.0);
 
-                if let Ok(handle) = app.open_view_fn(desc, DocumentWindow) {
+                if let Ok(handle) = app.open_view(desc, DocumentWindow) {
                     handle.set_title("Untitled Document (Draft)");
                     handle.focus();
                 }
@@ -196,7 +197,7 @@ fn wire_close_guard(
 
         // `request.window()` is Some(&WindowHandle) for one window, or None for app-wide quit.
         // `request.ends_app()` is true when quitting or closing the last open window.
-        pending_close.set(Some(request.clone()));
+        *pending_close.write() = Some(request.clone());
         show_confirm_alert.set(true);
 
         CloseAnswer::Stay
@@ -204,7 +205,7 @@ fn wire_close_guard(
 }
 ```
 
-When the user clicks "Discard & Close" in your confirmation alert, call `if let Some(req) = pending_close.take() { req.proceed(); }`. If you perform an async background save first, keep `CloseRequest` in UI state and call `req.proceed()` inside `post_to_ui_thread` once the save succeeds.
+When the user clicks "Discard & Close" in your confirmation alert, call `if let Some(req) = pending_close.write().take() { req.proceed(); }`. `CloseRequest` belongs to the UI thread and is not `Send`: if you save on a worker thread first, keep the request in UI state and call `req.proceed()` from the code that receives the result on the UI thread.
 
 <Callout type="note" title="macOS Dock Quit and logout behavior">
   When macOS asks to terminate the app from the Dock or during system logout, returning `CloseAnswer::Proceed` tears down all windows cleanly and lets AppKit terminate the process directly (so code after `app.run()` is not executed). Perform any mandatory cleanup inside your `on_close_request` handler before returning `CloseAnswer::Proceed`.

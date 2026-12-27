@@ -53,7 +53,7 @@ let details_open = State::new(false);
 elg! {
     VStack(alignment: .leading, spacing: 12) {
         Button(
-            move || if details_open.get() { "Hide Details" } else { "Show Details" },
+            Text(move || if details_open.get() { "Hide Details" } else { "Show Details" }.to_string()),
             move || {
                 with_animation(Animation::spring(0.38, 0.86), move || {
                     details_open.toggle();
@@ -151,6 +151,24 @@ When a view enters or leaves the tree inside an `if` branch or a `ForEach` list 
 Elegance keeps exiting elements mounted under their parent until the exit finishes, skips them during layout so remaining siblings slide smoothly into place, and disposes their reactive scope once the animation completes.
 
 ```rust
+#[component]
+fn TaskRow(id: i32, title: String, items: State<Vec<(i32, &'static str)>>) -> impl IntoView {
+    elg! {
+        HStack {
+            Text(title)
+            Spacer()
+            Button("Done", move || {
+                with_animation(Animation::smooth(0.28), move || {
+                    items.update(|list| list.retain(|entry| entry.0 != id));
+                });
+            })
+            .style(PlainButtonStyle)
+        }
+        .padding(10)
+        .background_in(.surface, RoundedRectangle(8))
+    }
+}
+
 let items = State::new(vec![(1, "Draft spec"), (2, "Review PR"), (3, "Ship release")]);
 
 let row_transition = Transition::asymmetric(
@@ -161,20 +179,8 @@ let row_transition = Transition::asymmetric(
 elg! {
     VStack(alignment: .leading, spacing: 8) {
         ForEach(items, id: |item| item.0) { item in
-            let id = item.0;
-            HStack {
-                Text(item.1)
-                Spacer()
-                Button("Done", move || {
-                    with_animation(Animation::smooth(0.28), move || {
-                        items.update(|list| list.retain(|entry| entry.0 != id));
-                    });
-                })
-                .style(PlainButtonStyle)
-            }
-            .padding(10)
-            .background_in(.surface, RoundedRectangle(8))
-            .transition(row_transition.clone())
+            TaskRow(id: item.0, title: item.1, items: items)
+                .transition(row_transition.clone())
         }
     }
     .animates_layout(true)

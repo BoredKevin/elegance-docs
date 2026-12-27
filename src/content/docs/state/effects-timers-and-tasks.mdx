@@ -66,10 +66,9 @@ Here is a practical debounced search pattern that cancels the previous pending t
 
 ```rust
 #[component]
-fn SearchBar(on_search: impl FnMut(String) + 'static) -> impl IntoView {
+fn SearchBar(search_term: State<String>) -> impl IntoView {
     let query = State::new(String::new());
     let pending: std::rc::Rc<std::cell::RefCell<Option<Timer>>> = Default::default();
-    let on_search = std::rc::Rc::new(std::cell::RefCell::new(on_search));
 
     elg! {
         TextField("Search packages...", query)
@@ -78,10 +77,8 @@ fn SearchBar(on_search: impl FnMut(String) + 'static) -> impl IntoView {
                     prev.cancel();
                 }
 
-                let on_search = on_search.clone();
-                let timer = after(0.25, move || {
-                    (on_search.borrow_mut())(next.clone());
-                });
+                let next = next.clone();
+                let timer = after(0.25, move || search_term.set(next.clone()));
                 *pending.borrow_mut() = Some(timer);
             })
     }

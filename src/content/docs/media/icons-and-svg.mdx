@@ -123,14 +123,14 @@ const BADGE_SVG: &str = r#"
 elg! {
     HStack(spacing: 20) {
         // Inline markup tinted via currentColor
-        Svg::parse(BADGE_SVG)
+        Svg(BADGE_SVG)
             .resizable()
             .content_mode(.fit)
             .tint_color(Color::hex(0x10B981))
             .frame(width: 40, height: 40)
 
         // Load an SVG from disk through Image::svg_file
-        Image::svg_file("assets/illustrations/empty-state.svg")
+        { Image::svg_file("assets/illustrations/empty-state.svg") }
             .resizable()
             .content_mode(.fit)
             .frame(width: 180, height: 120)
@@ -186,8 +186,8 @@ let logo_doc = Arc::new(SvgDocument::parse(include_str!("../assets/logo.svg"))?)
 
 elg! {
     HStack(spacing: 12) {
-        ForEach(0..4, id: |i| *i) { _ in
-            Svg::document(Arc::clone(&logo_doc))
+        ForEach(vec![0, 1, 2, 3], id: |i| *i) { _i in
+            Svg(Arc::clone(&logo_doc))
                 .resizable()
                 .content_mode(.fit)
                 .frame(width: 32, height: 32)

@@ -4,6 +4,7 @@ description: Build drill-down navigation with NavigationStack and resizable mult
 ---
 
 import Callout from '../../../components/Callout.astro';
+import LiveDemo from '../../../components/LiveDemo.astro';
 import ParamList from '../../../components/ParamList.astro';
 import TopicList from '../../../components/TopicList.astro';
 
@@ -142,6 +143,8 @@ fn CodeWorkbench() -> impl IntoView {
             VSplitView {
                 EditorTabs()
                     .frame(min_height: 200, max_height: .infinity)
+                    // Spare height goes here first, so the terminal keeps its own.
+                    .layout_priority(1)
 
                 TerminalPanel()
                     .frame(min_height: 100, ideal_height: 180, max_height: 400)
@@ -152,6 +155,17 @@ fn CodeWorkbench() -> impl IntoView {
     }
 }
 ```
+
+<Callout type="warning" title="Say which pane takes the spare room">
+  What the window gains or loses goes to the pane with the highest layout priority, and to the last of equals. Without `.layout_priority(1)` on the editor above, the terminal is the last pane and grows to its `max_height` at once, whatever `.pane_size(...)` says.
+</Callout>
+
+<LiveDemo
+  example="split-view"
+  title="Split View"
+  height={420}
+  caption="Drag the divider above the notes down to close the pane, or drag the sidebar's divider to resize it."
+/>
 
 ### Built-In Divider Ergonomics
 
@@ -164,7 +178,7 @@ Split views ship with desktop-grade divider interactions out of the box:
 - **Hit-testing and accessibility isolation:** A closed pane is automatically excluded from pointer hit-testing and the accessibility tree, so focus never wanders into hidden controls.
 
 <Callout type="tip" title="Always set min and ideal sizes on resizable panes">
-  A split view uses each pane's flexible frame bounds (`min_width` / `ideal_width` / `max_width` for `HSplitView`, or heights for `VSplitView`) to decide initial sizing, drag limits, and double-click reset targets. Give your primary workspace pane `max_width: .infinity` so it absorbs window resize deltas cleanly.
+  A split view uses each pane's flexible frame bounds (`min_width` / `ideal_width` / `max_width` for `HSplitView`, or heights for `VSplitView`) to decide initial sizing, drag limits, and double-click reset targets. Give your primary workspace pane `max_width: .infinity` and, unless it is the last pane, `.layout_priority(1)` so it absorbs window resize deltas.
 </Callout>
 
 <ParamList

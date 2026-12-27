@@ -73,14 +73,16 @@ fn DocumentTabs(tabs: State<Vec<DocTab>>, active_id: State<u64>) -> impl IntoVie
     elg! {
         VStack(spacing: 0) {
             match tabs.get() {
-                open_tabs => TabView::new(active_id)
-                    .placement(TabPlacement::Top)
-                    .tabs(open_tabs.into_iter().map(|doc| {
-                        let id = doc.id;
-                        Tab::new(id, doc.title.clone())
-                            .content(elg! { DocumentEditor(doc_id: id) })
-                            .into_view()
-                    })),
+                // The inner braces embed a Rust expression in the block of the arm.
+                open_tabs => {{
+                    TabView::new(active_id)
+                        .placement(TabPlacement::Top)
+                        .tabs(open_tabs.into_iter().map(|doc| {
+                            Tab::new(doc.id, doc.title)
+                                .content(elg! { DocumentEditor(doc_id: doc.id) })
+                                .into_view()
+                        }))
+                }},
             }
         }
     }
@@ -118,7 +120,7 @@ fn RenderDiagnostics() -> impl IntoView {
                 Text("Diagnostics").font(.headline)
                 Spacer()
                 Button(
-                    move || if show_advanced.get() { "Collapse" } else { "Expand" },
+                    Text(move || if show_advanced.get() { "Collapse" } else { "Expand" }.to_string()),
                     move || show_advanced.toggle(),
                 )
                 .style(PlainButtonStyle)
