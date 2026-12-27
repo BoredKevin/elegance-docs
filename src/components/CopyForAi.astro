@@ -1,0 +1,279 @@
+---
+import { llmsUrl } from '../utils/llms';
+import { withBase } from '../utils/url';
+
+interface Props {
+  /** Site-relative path to this page's plain-Markdown endpoint (e.g. `llms/docs/navigation/url-routing.md`). */
+  markdownPath?: string;
+  /** Display style: `inline` for doc/reference hero bands, `banner` for the home page. */
+  variant?: 'inline' | 'banner';
+}
+
+const { markdownPath, variant = 'inline' } = Astro.props;
+
+const indexFullUrl = llmsUrl(Astro.site, 'llms.txt');
+const pageFullUrl = markdownPath ? llmsUrl(Astro.site, markdownPath) : indexFullUrl;
+const pageHref = markdownPath ? withBase(markdownPath) : withBase('llms.txt');
+const indexHref = withBase('llms.txt');
+
+const aiPrompt = markdownPath
+  ? `Read the Elegance UI documentation at ${pageFullUrl} (and the full index at ${indexFullUrl} for other guides and APIs) before writing or editing Elegance code.`
+  : `Read the Elegance UI documentation index at ${indexFullUrl} before writing or editing Elegance code.`;
+---
+
+{variant === 'banner' ? (
+  <div class="ai-banner">
+    <div class="ai-banner-head">
+      <div class="ai-banner-title">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3l1.9 5.8L20 10.7l-5.2 3.3 1.7 6-4.5-3.4-4.5 3.4 1.7-6L4 10.7l6.1-1.9z" />
+        </svg>
+        <span>Using an AI coding agent?</span>
+      </div>
+      <a class="ai-banner-link" href={indexHref}>
+        View <code>llms.txt</code> →
+      </a>
+    </div>
+    <p class="ai-banner-prompt">
+      <code>{aiPrompt}</code>
+    </p>
+    <div class="ai-banner-actions">
+      <button
+        type="button"
+        class="ai-copy-btn ai-copy-btn-primary"
+        data-copy-text={aiPrompt}
+        data-copy-label="Copy prompt for AI"
+      >
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="9" width="13" height="13" rx="2" />
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+        </svg>
+        <span>Copy prompt for AI</span>
+      </button>
+      <button
+        type="button"
+        class="ai-copy-btn"
+        data-copy-text={indexFullUrl}
+        data-copy-label="Copy llms.txt URL"
+      >
+        <span>Copy llms.txt URL</span>
+      </button>
+    </div>
+  </div>
+) : (
+  <div class="ai-inline-bar">
+    <button
+      type="button"
+      class="ai-pill-btn"
+      data-copy-text={aiPrompt}
+      data-copy-label="Copy prompt for AI"
+      title={aiPrompt}
+    >
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="9" y="9" width="13" height="13" rx="2" />
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+      </svg>
+      <span>Copy prompt for AI</span>
+    </button>
+    {markdownPath && (
+      <a class="ai-pill-link" href={pageHref}>
+        <span>View as Markdown</span>
+      </a>
+    )}
+    <a class="ai-pill-link" href={indexHref}>
+      <code>llms.txt</code>
+    </a>
+  </div>
+)}
+
+<style>
+  .ai-banner {
+    margin-top: 1.5rem;
+    padding: 0.95rem 1.1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-default);
+    background: var(--bg-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .ai-banner-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.82rem;
+  }
+
+  .ai-banner-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    font-weight: 650;
+    color: var(--text-primary);
+  }
+
+  .ai-banner-title svg {
+    color: var(--accent);
+  }
+
+  .ai-banner-link {
+    font-size: 0.8rem;
+    color: var(--accent);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .ai-banner-link:hover {
+    text-decoration: underline;
+  }
+
+  .ai-banner-link code {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+
+  .ai-banner-prompt {
+    margin: 0;
+    padding: 0.55rem 0.7rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-code);
+    font-family: var(--font-mono);
+    font-size: 0.77rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    word-break: break-word;
+  }
+
+  .ai-banner-prompt code {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: none;
+    padding: 0;
+  }
+
+  .ai-banner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .ai-copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.36rem 0.72rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--border-default);
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 550;
+    cursor: pointer;
+    transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
+  }
+
+  .ai-copy-btn:hover {
+    border-color: var(--border-strong);
+    background: var(--bg-surface-hover);
+  }
+
+  .ai-copy-btn-primary {
+    border-color: var(--accent-border);
+    background: var(--accent-bg);
+    color: var(--accent);
+  }
+
+  .ai-copy-btn-primary:hover {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+  }
+
+  .ai-copy-btn.copied,
+  .ai-pill-btn.copied {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .ai-inline-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 1.05rem;
+  }
+
+  .ai-pill-btn,
+  .ai-pill-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    padding: 0.3rem 0.65rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(15, 23, 42, 0.16);
+    color: var(--band-text-sub);
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 550;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
+  }
+
+  :global(:root[data-theme='light']) .ai-pill-btn,
+  :global(:root[data-theme='light']) .ai-pill-link {
+    background: rgba(255, 255, 255, 0.65);
+    border-color: var(--border-default);
+    color: var(--text-secondary);
+  }
+
+  .ai-pill-btn:hover,
+  .ai-pill-link:hover {
+    color: var(--band-text);
+    border-color: rgba(148, 163, 184, 0.55);
+    background: rgba(15, 23, 42, 0.28);
+  }
+
+  :global(:root[data-theme='light']) .ai-pill-btn:hover,
+  :global(:root[data-theme='light']) .ai-pill-link:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+    background: #ffffff;
+  }
+
+  .ai-pill-link code {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-text]').forEach((btn) => {
+    if (btn.dataset.copyBound) return;
+    btn.dataset.copyBound = '1';
+    btn.addEventListener('click', async () => {
+      const text = btn.dataset.copyText || '';
+      const original = btn.dataset.copyLabel || 'Copy';
+      const labelEl = btn.querySelector('span');
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.classList.add('copied');
+        if (labelEl) labelEl.textContent = 'Copied!';
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          if (labelEl) labelEl.textContent = original;
+        }, 1800);
+      } catch {
+        if (labelEl) labelEl.textContent = 'Copy failed';
+        setTimeout(() => {
+          if (labelEl) labelEl.textContent = original;
+        }, 1800);
+      }
+    });
+  });
+</script>

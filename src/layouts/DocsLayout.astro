@@ -3,6 +3,7 @@ import type { MarkdownHeading } from 'astro';
 import BaseLayout from './BaseLayout.astro';
 import SymbolBadge from '../components/SymbolBadge.astro';
 import TopicGraphic from '../components/TopicGraphic.astro';
+import CopyForAi from '../components/CopyForAi.astro';
 import '../styles/docs.css';
 import { DOC_NAV, getPageMeta } from '../data/nav';
 import { getSymbolSlug } from '../data/api';
@@ -148,6 +149,7 @@ const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
             <div class="docs-hero-kind">{articleKind}</div>
             <h1 class="docs-title">{title}</h1>
             <p class="docs-lead">{description}</p>
+            <CopyForAi markdownPath={`llms/docs/${slug}.md`} variant="inline" />
           </div>
         </div>
       </header>

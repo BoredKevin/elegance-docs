@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import LiveDemo from '../components/LiveDemo.astro';
 import SymbolBadge from '../components/SymbolBadge.astro';
+import CopyForAi from '../components/CopyForAi.astro';
 import type { SymbolKind } from '../components/SymbolBadge.astro';
 import '../styles/home.css';
 import { withBase } from '../utils/url';
@@ -203,6 +204,8 @@ const topics: TopicCardItem[] = [
             <div class="hero-fact-value">Fine-grained state updates</div>
           </div>
         </div>
+
+        <CopyForAi variant="banner" />
       </div>
 
       <div>
