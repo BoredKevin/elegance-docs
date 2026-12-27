@@ -24,7 +24,26 @@ fn main() -> Result<std::process::ExitCode, Error> {
 }
 ```
 
-You can register multiple windows on the same `App`, update window titles dynamically via `WindowHandle::set_title`, or request attention with `request_attention`.
+You can register multiple windows on `App` up front, or open additional windows dynamically at runtime via `AppHandle` (`app.open_view(...)`, `app.open_view_fn(...)`, or `app.open_window(...)`). Check `app.supports_multiple_windows()` when sharing code between desktop and web. Update window titles dynamically with `WindowHandle::set_title` or request user attention with `request_attention`.
+
+## OS File Drag-and-Drop (`.on_drop`)
+
+Accept files dragged from the operating system onto any view using `.on_drop_with(...)` (`DropExt`), which works across Windows, macOS, X11, and Wayland:
+
+```rust
+elg! {
+    VStack(spacing: 8) {
+        Text("Drop files here")
+    }
+    .padding(24)
+    .on_drop_with(|opts| {
+        opts.is_targeted(drop_hovered)
+            .files(move |paths, _pos| {
+                dropped.set(paths.to_vec());
+            })
+    })
+}
+```
 
 ## Asking Before Closing or Quitting (`App::on_close_request`)
 

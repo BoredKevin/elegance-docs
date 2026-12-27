@@ -129,9 +129,15 @@ elg! {
 }
 ```
 
+## Resizable Split Views (`HSplitView` & `VSplitView`)
+
+Divide a window into resizable panes with `HSplitView` or `VSplitView`. Attach `.pane_size(binding)` (`PaneExt`) to persist a pane's width or height, and `.pane_visible(binding)` to allow dragging a divider past the pane's minimum threshold to collapse or reopen it (double-clicking a divider resets the pane to its ideal size).
+
+For typed URL routing (`Router`, `Slot`, `#[derive(Route)]`) and stack navigation (`NavigationStack`), see the [Routing & Navigation](../routing/) guide.
+
 ## Sizing & Frame Modifiers
 
-Every view supports layout modifiers from `ViewExt` and `DecorationExt`:
+Every view supports layout modifiers from `ViewExt` and `DecorationExt` (browse all 250+ chained modifiers in the [View Modifiers](../modifiers/) guide or [All View Modifiers directory](../../../reference/modifiers/)):
 
 <ParamList
   heading="Common Layout Modifiers"

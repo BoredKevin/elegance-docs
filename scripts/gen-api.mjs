@@ -36,6 +36,7 @@ const CRATE_FILES = [
   'elg_media',
   'elg_platform',
   'elg_core',
+  'elg_test',
 ];
 
 // ── Load all crate rustdoc JSONs ─────────────────────────────────────────────
@@ -290,9 +291,18 @@ function resolveTarget(sourceCrateName, id) {
   if (!targetCrate) return null;
   const fullPath = pathEntry.path.join('::');
   const targetId = targetCrate.byPath.get(fullPath);
-  if (targetId === undefined) return null;
-  const targetItem = targetCrate.json.index[targetId];
-  return targetItem ? { crateName: ext.name, item: targetItem } : null;
+  if (targetId !== undefined) {
+    const targetItem = targetCrate.json.index[targetId];
+    if (targetItem) return { crateName: ext.name, item: targetItem };
+  }
+  if (pathEntry.kind === 'proc_derive') {
+    const seg = pathEntry.path[pathEntry.path.length - 1];
+    const match = Object.values(targetCrate.json.index).find(
+      (it) => it?.name === seg && it?.inner?.proc_macro?.kind === 'derive',
+    );
+    if (match) return { crateName: ext.name, item: match };
+  }
+  return null;
 }
 
 const exported = new Map(); // name -> { name, crateName, item, importPath, sourceCrate }
@@ -370,6 +380,8 @@ for (const id of elgRoot.inner.module.items || []) {
     collectModule('eleganceui', id, 'eleganceui::prelude');
   } else if (k === 'module' && it.name === 'desktop') {
     collectModule('eleganceui', id, 'eleganceui::desktop');
+  } else if (k === 'module' && it.name === 'test') {
+    collectModule('eleganceui', id, 'eleganceui::test');
   } else if (k === 'macro' && it.name === 'asset') {
     registerExport('asset', 'eleganceui', it, 'eleganceui::asset!');
   }
@@ -438,13 +450,13 @@ const CATEGORIES = [
   },
   {
     id: 'layout',
-    title: 'Layout & Containers',
-    description: 'Stacks, wrapping flows, grids, scroll views, lazy containers, split views, and navigation containers.',
+    title: 'Layout, Navigation & Routing',
+    description: 'Stacks, wrapping flows, grids, scroll views, lazy containers, split views, navigation stacks, and URL-path routing.',
   },
   {
     id: 'modifiers',
     title: 'View Modifiers',
-    description: 'Extension traits providing .padding(), .frame(), .background(), .popover(), .sheet(), .alert(), .animation(), and more.',
+    description: 'Extension traits providing .padding(), .frame(), .background(), .on_appear(), .popover(), .sheet(), .alert(), .control_style(), .animation(), and more.',
   },
   {
     id: 'state',
@@ -492,6 +504,11 @@ const CATEGORIES = [
     description: 'Native file dialogs, desktop notifications, system tray icons, and taskbar/dock badges.',
   },
   {
+    id: 'testing',
+    title: 'Testing Utilities',
+    description: 'Headless TestWindow, TestClock, FakeClipboard, FakeDesktop, and AppHarness behind the test-utils feature.',
+  },
+  {
     id: 'wgpu',
     title: 'Direct wgpu Integration',
     description: 'Zero-copy shared GPU textures between custom wgpu render threads and Elegance views.',
@@ -504,7 +521,7 @@ const CONTROL_NAMES = new Set([
   'Tab', 'TabPlacement', 'Table', 'TableColumn', 'TableSort', 'TableWidth', 'SortOrder',
   'Progress', 'ProgressView', 'Menu', 'MenuItem', 'MenuButton', 'Submenu', 'Label',
   'AlertAction', 'AlertOptions', 'SheetOptions', 'PopoverOptions', 'TooltipOptions',
-  'WindowControls', 'MenuBar', 'MenuBarItem', 'StandardMenu',
+  'WindowControls', 'MenuBar', 'MenuBarItem', 'StandardMenu', 'SelectionController',
 ]);
 
 const LAYOUT_NAMES = new Set([
@@ -513,10 +530,12 @@ const LAYOUT_NAMES = new Set([
   'LazyVGrid', 'LazyHGrid', 'NavigationStack', 'NavigationSplitView', 'HSplitView',
   'VSplitView', 'Spacer', 'Separator', 'ForEach', 'If', 'EmptyView', 'Cached',
   'ContainerLayout', 'CachedLayout', 'LayoutProposal', 'StackSeparators',
+  'Router', 'Slot', 'Navigator', 'Routable', 'UrlPath', 'HistoryBackend', 'HistoryMode',
+  'MemoryHistory', 'RouteError', 'NavigationDirection',
 ]);
 
 const DSL_NAMES = new Set([
-  'elg', 'component', 'asset', 'DotValues', 'elg_builder', 'View', 'IntoView', 'Prop',
+  'elg', 'component', 'asset', 'DotValues', 'Route', 'elg_builder', 'View', 'IntoView', 'Prop',
   'IntoProp', 'ViewModifier', 'Component', 'IntoLabel', 'IntoItemKey', 'IntoBinding',
   'IntoImage', 'Number', 'NumberSource', 'StepperSource', 'RangeSliderSource',
 ]);
@@ -528,6 +547,9 @@ const APP_NAMES = new Set([
 ]);
 
 function categorize(name, crateName, kind, importPath) {
+  if (crateName === 'elg_test' || importPath.startsWith('eleganceui::test::')) {
+    return 'testing';
+  }
   if (crateName === 'eleganceui_wgpu' || name === 'GpuImageView' || name.startsWith('GpuImage')) {
     return 'wgpu';
   }
@@ -540,7 +562,7 @@ function categorize(name, crateName, kind, importPath) {
   if (kind === 'trait' && name.endsWith('Ext')) return 'modifiers';
   if (crateName === 'elg_reactive') return 'state';
   if (crateName === 'elg_animation') return 'animation';
-  if (crateName === 'elg_platform' || name.includes('Event') || name.includes('Access') || name.includes('Focus') || name.includes('Pointer') || name.includes('Key') || name.includes('Gesture') || name.includes('Drag') || name.includes('Drop') || name.includes('Hover') || name.includes('Click')) {
+  if (crateName === 'elg_platform' || name === 'LiveRegion' || name.includes('Event') || name.includes('Access') || name.includes('Focus') || name.includes('Pointer') || name.includes('Key') || name.includes('Gesture') || name.includes('Drag') || name.includes('Drop') || name.includes('Hover') || name.includes('Click')) {
     if (!name.endsWith('Key')) return 'events-a11y';
   }
   if (crateName === 'elg_media' || ['Text', 'Font', 'FontWeight', 'FontStyle', 'Fonts', 'Image', 'ImageSource', 'TextAlignment', 'LineLimit', 'TruncationMode', 'CameraView', 'VideoView', 'VideoControls', 'VideoFeedView', 'AsyncImageOptions', 'AsyncImagePhase', 'async_image', 'async_image_with'].includes(name)) {

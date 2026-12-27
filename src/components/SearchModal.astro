@@ -223,25 +223,32 @@ const indexUrl = withBase('search-index.json');
       render(currentMatches, '');
       return;
     }
-    const terms = q.split(/\s+/).filter(Boolean);
+    const qClean = q.replace(/^\.+/, '').replace(/\(\)$/, '');
+    const terms = q
+      .split(/\s+/)
+      .map((t) => t.replace(/^\.+/, '').replace(/\(\)$/, ''))
+      .filter(Boolean);
     const scored = all
       .map((doc) => {
         const titleL = doc.title.toLowerCase();
+        const titleClean = titleL.replace(/^\.+/, '').replace(/\(\)$/, '');
         const descL = doc.description.toLowerCase();
         const bodyL = doc.body.toLowerCase();
+        const secL = doc.section.toLowerCase();
         let score = 0;
-        if (titleL === q) score += 60;
-        else if (titleL.startsWith(q)) score += 25;
+        if (titleL === q || titleClean === qClean) score += 70;
+        else if (titleL.startsWith(q) || titleClean.startsWith(qClean)) score += 32;
         for (const t of terms) {
-          if (titleL.includes(t)) score += 12;
+          if (titleClean.includes(t)) score += 14;
           if (descL.includes(t)) score += 5;
+          if (secL.includes(t)) score += 4;
           if (bodyL.includes(t)) score += 2;
         }
         return { doc, score };
       })
       .filter((x) => x.score > 0)
       .sort((a, b) => b.score - a.score)
-      .slice(0, 10)
+      .slice(0, 12)
       .map((x) => x.doc);
 
     currentMatches = scored;

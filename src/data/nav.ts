@@ -74,6 +74,18 @@ export const DOC_NAV: NavSection[] = [
         ],
       },
       {
+        title: 'View modifiers',
+        slug: 'guides/modifiers',
+        kind: 'article',
+        articleKind: 'Guide',
+        symbols: [
+          { name: 'ViewExt', kind: 'trait', anchor: 'finding-modifiers-by-task' },
+          { name: 'LifecycleExt', kind: 'trait', anchor: 'lifecycle--reactive-side-effects' },
+          { name: 'ControlStyleExt', kind: 'trait', anchor: 'concrete-style-vs-subtree-control_style' },
+          { name: 'ViewModifier', kind: 'trait', anchor: 'reusable-custom-modifiers' },
+        ],
+      },
+      {
         title: 'Layout & containers',
         slug: 'guides/layout',
         kind: 'article',
@@ -84,6 +96,18 @@ export const DOC_NAV: NavSection[] = [
           { name: 'VGrid', kind: 'struct', anchor: 'adaptive-grids-vgrid--hgrid--structured-grid' },
           { name: 'Grid', kind: 'struct', anchor: 'adaptive-grids-vgrid--hgrid--structured-grid' },
           { name: 'ScrollView', kind: 'struct', anchor: 'scrolling--lazy-virtualization' },
+        ],
+      },
+      {
+        title: 'Routing & navigation',
+        slug: 'guides/routing',
+        kind: 'article',
+        articleKind: 'Guide',
+        symbols: [
+          { name: 'Router', kind: 'struct', anchor: 'rendering-routes-with-router-and-slot' },
+          { name: 'Route', kind: 'macro', anchor: 'defining-typed-routes-with-driveroute' },
+          { name: 'Slot', kind: 'struct', anchor: 'rendering-routes-with-router-and-slot' },
+          { name: 'Navigator', kind: 'struct', anchor: 'navigating-with-linkto-and-navigator' },
         ],
       },
       {
@@ -222,6 +246,21 @@ export const DOC_NAV: NavSection[] = [
         slug: 'guides/accessibility',
         kind: 'article',
         articleKind: 'Guide',
+        symbols: [
+          { name: 'LiveRegion', kind: 'enum', anchor: 'live-regions-liveregion' },
+          { name: 'AccessibilityExt', kind: 'trait', anchor: 'accessibility-modifiers' },
+        ],
+      },
+      {
+        title: 'Headless testing',
+        slug: 'guides/testing',
+        kind: 'article',
+        articleKind: 'Guide',
+        symbols: [
+          { name: 'TestWindow', kind: 'struct', anchor: 'testing-a-component-with-testwindow' },
+          { name: 'TestClock', kind: 'struct', anchor: 'deterministic-animation-timing-testclock' },
+          { name: 'AppHarness', kind: 'struct', anchor: 'full-app-integration-tests-appharness' },
+        ],
       },
     ],
   },
