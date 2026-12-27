@@ -251,6 +251,15 @@ For finer control, use `.matched_geometry_with(id, namespace, |o| ...)` to match
   Two common gotchas with `.matched_geometry`: first, construct `Namespace::new()` inside component state (or once outside the changing branch) so both the outgoing and incoming views reference the exact same namespace ID. Second, mutate the state that swaps views inside `with_animation(...)`; without an active animation transaction, the new view snaps straight to its destination.
 </Callout>
 
+<LiveDemo
+  example="motion"
+  title="Motion"
+  height={360}
+  caption="Switch the span to see the highlight travel, and press Launch to run the phases once."
+/>
+
+The [`motion` example](https://github.com/EleganceUI/elegance/blob/main/examples/motion.rs) uses all three together: `.matched_geometry` for the tabs, `PhaseAnimator` with a `.trigger(...)` for the rocket, and a `TimelineView` that draws the dial in a `Canvas` and slows to one step a second when the system asks for less motion.
+
 <TopicList
   heading="Keyframe, Phase & Hero APIs"
   items={[

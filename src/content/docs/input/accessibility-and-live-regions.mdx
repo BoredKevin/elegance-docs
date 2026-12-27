@@ -4,6 +4,7 @@ description: Publish semantic roles, labels, values, actions, live region announ
 ---
 
 import Callout from '../../../components/Callout.astro';
+import LiveDemo from '../../../components/LiveDemo.astro';
 import ParamList from '../../../components/ParamList.astro';
 import TopicList from '../../../components/TopicList.astro';
 
@@ -207,6 +208,15 @@ fn CommandPalette(items: Vec<(u64, String)>, picked: State<Option<u64>>) -> impl
     }
 }
 ```
+
+<LiveDemo
+  example="command-palette"
+  title="Command Palette"
+  height={460}
+  caption="Open the commands, type a few letters, then use the arrow keys and Enter. The keyboard stays in the field."
+/>
+
+The [`command-palette` example](https://github.com/EleganceUI/elegance/blob/main/examples/command-palette.rs) builds on this with a `Keymap` shortcut that opens the palette, a focus trap that gives the focus back when it closes, and a polite live region that announces how many commands match.
 
 ## Respecting System Preferences
 

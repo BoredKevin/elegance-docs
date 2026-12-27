@@ -4,6 +4,7 @@ description: Build drill-down navigation with NavigationStack and resizable mult
 ---
 
 import Callout from '../../../components/Callout.astro';
+import LiveDemo from '../../../components/LiveDemo.astro';
 import ParamList from '../../../components/ParamList.astro';
 import TopicList from '../../../components/TopicList.astro';
 
@@ -158,6 +159,13 @@ fn CodeWorkbench() -> impl IntoView {
 <Callout type="warning" title="Say which pane takes the spare room">
   What the window gains or loses goes to the pane with the highest layout priority, and to the last of equals. Without `.layout_priority(1)` on the editor above, the terminal is the last pane and grows to its `max_height` at once, whatever `.pane_size(...)` says.
 </Callout>
+
+<LiveDemo
+  example="split-view"
+  title="Split View"
+  height={420}
+  caption="Drag the divider above the notes down to close the pane, or drag the sidebar's divider to resize it."
+/>
 
 ### Built-In Divider Ergonomics
 

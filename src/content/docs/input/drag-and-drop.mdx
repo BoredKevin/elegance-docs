@@ -4,6 +4,7 @@ description: Transfer typed Rust values between views in your app and accept fil
 ---
 
 import Callout from '../../../components/Callout.astro';
+import LiveDemo from '../../../components/LiveDemo.astro';
 import ParamList from '../../../components/ParamList.astro';
 import TopicList from '../../../components/TopicList.astro';
 
@@ -119,6 +120,15 @@ fn KanbanColumn(
     }
 }
 ```
+
+<LiveDemo
+  example="task-board"
+  title="Task Board"
+  height={460}
+  caption="Drag cards between columns and labels onto cards. Right-click a card to move it without dragging."
+/>
+
+The [`task-board` example](https://github.com/EleganceUI/elegance/blob/main/examples/task-board.rs) above adds a second payload type: labels, which cards accept and columns ignore. It also offers every move in a context menu, because not everyone can drag.
 
 ### Activation Modes & Drag Lifecycle
 
